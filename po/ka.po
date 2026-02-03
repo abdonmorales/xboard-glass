@@ -1,0 +1,3058 @@
+# Georgian translation for xboard.
+# Copyright (C) 2026 Free Software Foundation, Inc.
+# This file is distributed under the same license as the xboard package.
+# Temuri Doghonadze <temuri.doghonadze@gmail.com>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xboard 4.9.0-pre2\n"
+"Report-Msgid-Bugs-To: bug-xboard@gnu.org\n"
+"POT-Creation-Date: 2016-04-03 13:44-0700\n"
+"PO-Revision-Date: 2026-02-01 14:46+0100\n"
+"Last-Translator: Temuri Doghonadze <temuri.doghonadze@gmail.com>\n"
+"Language-Team: Georgian <(nothing)>\n"
+"Language: ka\n"
+"X-Bugs: Report translation errors to the Language-Team address.\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Poedit 3.8\n"
+
+#: args.h:851
+#, c-format
+msgid "%s in settings file\n"
+msgstr ""
+
+#: args.h:885
+#, c-format
+msgid "Bad integer value %s"
+msgstr ""
+
+#: args.h:991 args.h:1252
+#, c-format
+msgid "Unrecognized argument %s"
+msgstr ""
+
+#: args.h:1022
+#, c-format
+msgid "No value provided for argument %s"
+msgstr ""
+
+#: args.h:1082
+#, c-format
+msgid "Incomplete \\ escape in value for %s"
+msgstr ""
+
+#: args.h:1193
+#, c-format
+msgid "Failed to open indirection file %s"
+msgstr ""
+
+#: args.h:1210
+#, c-format
+msgid "Unrecognized boolean argument value %s"
+msgstr ""
+
+#. TRANSLATORS: "first" is the first of possible two chess engines. It is inserted into strings
+#. such as "%s engine" / "%s chess program" / "%s machine" - all meaning the same thing
+#: backend.c:811
+msgid "first"
+msgstr "პირველი"
+
+#. TRANSLATORS: "second" is the second of possible two chess engines. It is inserted into strings
+#. such as "%s engine" / "%s chess program" / "%s machine" - all meaning the same thing
+#: backend.c:814
+msgid "second"
+msgstr "წამი"
+
+#: backend.c:897
+#, c-format
+msgid "protocol version %d not supported"
+msgstr ""
+
+#: backend.c:1004
+msgid "You did not specify the engine executable"
+msgstr ""
+
+#: backend.c:1062
+#, c-format
+msgid "bad timeControl option %s"
+msgstr ""
+
+#: backend.c:1077
+#, c-format
+msgid "bad searchTime option %s"
+msgstr ""
+
+#: backend.c:1183
+#, c-format
+msgid "Variant %s supported only in ICS mode"
+msgstr ""
+
+#: backend.c:1201
+#, c-format
+msgid "Unknown variant name %s"
+msgstr ""
+
+#: backend.c:1456
+msgid "Starting chess program"
+msgstr ""
+
+#: backend.c:1479
+msgid "Bad game file"
+msgstr ""
+
+#: backend.c:1486
+msgid "Bad position file"
+msgstr ""
+
+#: backend.c:1500
+msgid "Pick new game"
+msgstr ""
+
+#: backend.c:1569
+msgid ""
+"You restarted an already completed tourney.\n"
+"One more cycle will now be added to it.\n"
+"Games commence in 10 sec."
+msgstr ""
+
+#: backend.c:1576
+#, c-format
+msgid "All games in tourney '%s' are already played or playing"
+msgstr ""
+
+#: backend.c:1583
+msgid "Can't have a match with no chess programs"
+msgstr ""
+
+#: backend.c:1637
+#, c-format
+msgid "Could not open comm port %s"
+msgstr ""
+
+#: backend.c:1640
+#, c-format
+msgid "Could not connect to host %s, port %s"
+msgstr ""
+
+#: backend.c:1696
+#, c-format
+msgid "Unknown initialMode %s"
+msgstr ""
+
+#: backend.c:1722
+msgid "AnalyzeFile mode requires a game file"
+msgstr ""
+
+#: backend.c:1755
+msgid "Analysis mode requires a chess engine"
+msgstr ""
+
+#: backend.c:1759
+msgid "Analysis mode does not work with ICS mode"
+msgstr ""
+
+#: backend.c:1770
+msgid "MachineWhite mode requires a chess engine"
+msgstr ""
+
+#: backend.c:1775
+msgid "MachineWhite mode does not work with ICS mode"
+msgstr ""
+
+#: backend.c:1782
+msgid "MachineBlack mode requires a chess engine"
+msgstr ""
+
+#: backend.c:1787
+msgid "MachineBlack mode does not work with ICS mode"
+msgstr ""
+
+#: backend.c:1794
+msgid "TwoMachines mode requires a chess engine"
+msgstr ""
+
+#: backend.c:1799
+msgid "TwoMachines mode does not work with ICS mode"
+msgstr ""
+
+#: backend.c:1810
+msgid "Training mode requires a game file"
+msgstr ""
+
+#: backend.c:1973 backend.c:2028 backend.c:2051 backend.c:2453
+msgid "Error writing to ICS"
+msgstr ""
+
+#: backend.c:1988
+msgid "Error reading from keyboard"
+msgstr ""
+
+#: backend.c:1991
+msgid "Got end of file from keyboard"
+msgstr ""
+
+#: backend.c:2299
+#, c-format
+msgid "Unknown wild type %d"
+msgstr ""
+
+#: backend.c:2370 usystem.c:317
+msgid "Error writing to display"
+msgstr ""
+
+#. TRANSLATORS: to 'kibitz' is to send a message to all players and the game observers
+#: backend.c:3138
+#, c-format
+msgid "your opponent kibitzes: %s"
+msgstr ""
+
+#: backend.c:3677
+msgid "Error gathering move list: two headers"
+msgstr ""
+
+#: backend.c:3724
+msgid "Error gathering move list: nested"
+msgstr ""
+
+#: backend.c:3828 backend.c:4254 backend.c:4458 backend.c:5017 backend.c:5021
+#: backend.c:7292 backend.c:13054 backend.c:14805 backend.c:14882
+#: backend.c:14928 backend.c:14934 backend.c:14939 backend.c:14944
+msgid "vs."
+msgstr ""
+
+#: backend.c:3956
+msgid "Illegal move (rejected by ICS)"
+msgstr ""
+
+#: backend.c:4302
+msgid "Connection closed by ICS"
+msgstr ""
+
+#: backend.c:4304
+msgid "Error reading from ICS"
+msgstr ""
+
+#: backend.c:4381
+#, c-format
+msgid ""
+"Failed to parse board string:\n"
+"\"%s\""
+msgstr ""
+
+#: backend.c:4390 backend.c:10628
+msgid "Game too long; increase MAX_MOVES and recompile"
+msgstr ""
+
+#: backend.c:4509
+msgid "Error gathering move list: extra board"
+msgstr ""
+
+#: backend.c:4941 backend.c:4963
+#, c-format
+msgid "Couldn't parse move \"%s\" from ICS"
+msgstr ""
+
+#: backend.c:5228
+#, c-format
+msgid "say Internal error; bad moveType %d (%d,%d-%d,%d)"
+msgstr ""
+
+#: backend.c:5299
+msgid "You cannot do this while you are playing or observing"
+msgstr ""
+
+#: backend.c:6359
+msgid "Recompile to support this BOARD_RANKS or BOARD_FILES!"
+msgstr ""
+
+#: backend.c:6851
+msgid "You are playing Black"
+msgstr ""
+
+#: backend.c:6860 backend.c:6888
+msgid "You are playing White"
+msgstr ""
+
+#: backend.c:6870 backend.c:6896 backend.c:7018 backend.c:7043 backend.c:7059
+#: backend.c:15645
+msgid "It is White's turn"
+msgstr ""
+
+#: backend.c:6874 backend.c:6900 backend.c:7026 backend.c:7049 backend.c:7081
+#: backend.c:15637
+msgid "It is Black's turn"
+msgstr ""
+
+#: backend.c:6913
+msgid "Displayed position is not current"
+msgstr ""
+
+#: backend.c:7116
+msgid "rights granted"
+msgstr ""
+
+#: backend.c:7116
+msgid "rights revoked"
+msgstr ""
+
+#: backend.c:7169
+msgid "Illegal move"
+msgstr "არასწორი სვლა"
+
+#: backend.c:7249
+msgid "End of game"
+msgstr ""
+
+#: backend.c:7252
+msgid "Incorrect move"
+msgstr ""
+
+#: backend.c:7655 backend.c:7811
+msgid "Pull pawn backwards to under-promote"
+msgstr ""
+
+#: backend.c:7772
+msgid "only marked squares are legal"
+msgstr ""
+
+#: backend.c:8093
+msgid "Swiss tourney finished"
+msgstr ""
+
+#: backend.c:8609
+msgid "could not load EGBB library"
+msgstr ""
+
+#: backend.c:8612
+msgid "wrong EGBB version"
+msgstr ""
+
+#: backend.c:8725
+msgid "Invalid pairing from pairing engine"
+msgstr ""
+
+#: backend.c:8892
+#, c-format
+msgid "Illegal move \"%s\" from %s machine"
+msgstr ""
+
+#: backend.c:9179
+msgid "Bad FEN received from engine"
+msgstr ""
+
+#: backend.c:9280
+msgid "Engine did not send setup for non-standard variant"
+msgstr ""
+
+#: backend.c:9358 backend.c:14667 backend.c:14735
+#, c-format
+msgid "%s does not support analysis"
+msgstr ""
+
+#: backend.c:9424
+#, c-format
+msgid "Illegal move \"%s\" (rejected by %s chess program)"
+msgstr ""
+
+#: backend.c:9455
+#, c-format
+msgid "Failed to start %s chess program %s on %s: %s\n"
+msgstr ""
+
+#: backend.c:9476
+#, c-format
+msgid "Hint: %s"
+msgstr ""
+
+#: backend.c:9481
+#, c-format
+msgid ""
+"Illegal hint move \"%s\"\n"
+"from %s chess program"
+msgstr ""
+
+#: backend.c:9656
+msgid "Machine accepts your draw offer"
+msgstr ""
+
+#: backend.c:9659
+msgid ""
+"Machine offers a draw.\n"
+"Select Action / Draw to accept."
+msgstr ""
+
+#. TRANSLATORS: PV = principal variation, the variation the chess engine thinks is the best for everyone
+#: backend.c:9777
+msgid "failed writing PV"
+msgstr ""
+
+#: backend.c:10083
+#, c-format
+msgid "Ambiguous move in ICS output: \"%s\""
+msgstr ""
+
+#: backend.c:10093
+#, c-format
+msgid "Illegal move in ICS output: \"%s\""
+msgstr ""
+
+#: backend.c:10104
+msgid "Gap in move list"
+msgstr ""
+
+#: backend.c:10782
+#, c-format
+msgid "Variant %s not supported by %s"
+msgstr ""
+
+#: backend.c:10789
+#, c-format
+msgid ", but %s is"
+msgstr ""
+
+#: backend.c:10945
+#, c-format
+msgid "Startup failure on '%s'"
+msgstr ""
+
+#: backend.c:10976
+msgid "Waiting for first chess program"
+msgstr ""
+
+#: backend.c:10981 backend.c:14953
+msgid "Waiting for second chess program"
+msgstr ""
+
+#: backend.c:11030
+msgid "Could not write on tourney file"
+msgstr ""
+
+#: backend.c:11104
+msgid ""
+"You cannot replace an engine while it is engaged!\n"
+"Terminate its game first."
+msgstr ""
+
+#: backend.c:11118
+msgid "No engine with the name you gave is installed"
+msgstr ""
+
+#: backend.c:11120
+msgid ""
+"First change an engine by editing the participants list\n"
+"of the Tournament Options dialog"
+msgstr ""
+
+#: backend.c:11121
+msgid "You can only change one engine at the time"
+msgstr ""
+
+#: backend.c:11136 backend.c:11285
+#, c-format
+msgid "No engine %s is installed"
+msgstr ""
+
+#: backend.c:11156
+msgid ""
+"You must supply a tournament file,\n"
+"for storing the tourney progress"
+msgstr ""
+
+#: backend.c:11166
+msgid "Not enough participants"
+msgstr ""
+
+#: backend.c:11369
+msgid "Bad tournament file"
+msgstr ""
+
+#: backend.c:11381
+msgid "Waiting for other game(s)"
+msgstr ""
+
+#: backend.c:11394
+msgid "No pairing engine specified"
+msgstr ""
+
+#: backend.c:11879
+#, c-format
+msgid "Average solving time %4.2f sec (total time %4.2f sec) "
+msgstr ""
+
+#: backend.c:11881
+#, c-format
+msgid "%d avoid-moves played "
+msgstr ""
+
+#: backend.c:11883
+#, c-format
+msgid "Solved %d out of %d (%3.1f%%) "
+msgstr ""
+
+#: backend.c:11886
+#, c-format
+msgid "Match %s vs. %s: final score %d-%d-%d"
+msgstr ""
+
+#: backend.c:12363 backend.c:12399
+#, c-format
+msgid "Illegal move: %d.%s%s"
+msgstr ""
+
+#: backend.c:12388
+#, c-format
+msgid "Ambiguous move: %d.%s%s"
+msgstr ""
+
+#: backend.c:12442 backend.c:13495 backend.c:13695 backend.c:14065
+#, c-format
+msgid "Can't open \"%s\""
+msgstr ""
+
+#: backend.c:12454 menus.c:118
+msgid "Cannot build game list"
+msgstr ""
+
+#: backend.c:12539
+msgid "No more games in this message"
+msgstr ""
+
+#: backend.c:12579
+msgid "No game has been loaded yet"
+msgstr ""
+
+#: backend.c:12583 backend.c:13476 ngamelist.c:129
+msgid "Can't back up any further"
+msgstr ""
+
+#: backend.c:13030
+msgid "Game number out of range"
+msgstr ""
+
+#: backend.c:13041
+msgid "Can't seek on game file"
+msgstr ""
+
+#: backend.c:13099
+msgid "Game not found in file"
+msgstr ""
+
+#: backend.c:13230 backend.c:13573
+msgid "Bad FEN position in file"
+msgstr ""
+
+#: backend.c:13388
+msgid "No moves in game"
+msgstr ""
+
+#: backend.c:13472
+msgid "No position has been loaded yet"
+msgstr ""
+
+#: backend.c:13533 backend.c:13544
+msgid "Can't seek on position file"
+msgstr ""
+
+#: backend.c:13551 backend.c:13563
+msgid "Position not found in file"
+msgstr ""
+
+#: backend.c:13610
+msgid "Black to play"
+msgstr "შავის სვლა"
+
+#: backend.c:13613
+msgid "White to play"
+msgstr "თეთრის სვლა"
+
+#: backend.c:13700 backend.c:14070
+msgid "Waiting for access to save file"
+msgstr ""
+
+#: backend.c:13702
+msgid "Saving game"
+msgstr ""
+
+#: backend.c:13703
+msgid "Bad Seek"
+msgstr ""
+
+#: backend.c:14072
+msgid "Saving position"
+msgstr ""
+
+#: backend.c:14198
+msgid ""
+"You have edited the game history.\n"
+"Use Reload Same Game and make your move again."
+msgstr ""
+
+#: backend.c:14203
+msgid ""
+"You have entered too many moves.\n"
+"Back up to the correct position and try again."
+msgstr ""
+
+#: backend.c:14208
+msgid ""
+"Displayed position is not current.\n"
+"Step forward to the correct position and try again."
+msgstr ""
+
+#: backend.c:14255
+msgid "You have not made a move yet"
+msgstr ""
+
+#: backend.c:14276
+msgid ""
+"The cmail message is not loaded.\n"
+"Use Reload CMail Message and make your move again."
+msgstr ""
+
+#: backend.c:14281
+msgid "No unfinished games"
+msgstr ""
+
+#: backend.c:14287
+#, c-format
+msgid ""
+"You have already mailed a move.\n"
+"Wait until a move arrives from your opponent.\n"
+"To resend the same move, type\n"
+"\"cmail -remail -game %s\"\n"
+"on the command line."
+msgstr ""
+
+#: backend.c:14302
+msgid "Failed to invoke cmail"
+msgstr ""
+
+#: backend.c:14364
+#, c-format
+msgid "Waiting for reply from opponent\n"
+msgstr ""
+
+#: backend.c:14386
+#, c-format
+msgid "Still need to make move for game\n"
+msgstr ""
+
+#: backend.c:14390
+#, c-format
+msgid "Still need to make moves for both games\n"
+msgstr ""
+
+#: backend.c:14394
+#, c-format
+msgid "Still need to make moves for all %d games\n"
+msgstr ""
+
+#: backend.c:14401
+#, c-format
+msgid "Still need to make a move for game %s\n"
+msgstr ""
+
+#: backend.c:14407
+#, c-format
+msgid "No unfinished games\n"
+msgstr ""
+
+#: backend.c:14409
+#, c-format
+msgid "Ready to send mail\n"
+msgstr ""
+
+#: backend.c:14414
+#, c-format
+msgid "Still need to make moves for games %s\n"
+msgstr ""
+
+#: backend.c:14617
+msgid "Edit comment"
+msgstr "კომენტარის რედაქტირება"
+
+#: backend.c:14619
+#, c-format
+msgid "Edit comment on %d.%s%s"
+msgstr ""
+
+#: backend.c:14674
+#, c-format
+msgid "You are not observing a game"
+msgstr ""
+
+#: backend.c:14785
+msgid "It is not White's turn"
+msgstr ""
+
+#: backend.c:14866
+msgid "It is not Black's turn"
+msgstr ""
+
+#: backend.c:14974
+#, c-format
+msgid "Starting %s chess program"
+msgstr ""
+
+#: backend.c:15002 backend.c:16189
+msgid ""
+"Wait until your turn,\n"
+"or select 'Move Now'."
+msgstr ""
+
+#: backend.c:15145
+msgid "Training mode off"
+msgstr ""
+
+#: backend.c:15153
+msgid "Training mode on"
+msgstr ""
+
+#: backend.c:15156
+msgid "Already at end of game"
+msgstr ""
+
+#: backend.c:15246
+msgid "Warning: You are still playing a game"
+msgstr ""
+
+#: backend.c:15249
+msgid "Warning: You are still observing a game"
+msgstr ""
+
+#: backend.c:15252
+msgid "Warning: You are still examining a game"
+msgstr ""
+
+#: backend.c:15322
+msgid "Click clock to clear board"
+msgstr ""
+
+#: backend.c:15332
+msgid "Close ICS engine analyze..."
+msgstr ""
+
+#: backend.c:15662
+msgid "That square is occupied"
+msgstr ""
+
+#: backend.c:15686 backend.c:15712
+msgid "There is no pending offer on this move"
+msgstr ""
+
+#: backend.c:15748 backend.c:15759
+msgid "Your opponent is not out of time"
+msgstr ""
+
+#: backend.c:15827
+msgid "You must make your move before offering a draw"
+msgstr ""
+
+#: backend.c:16171
+msgid "You are not examining a game"
+msgstr ""
+
+#: backend.c:16175
+msgid "You can't revert while pausing"
+msgstr ""
+
+#: backend.c:16229 backend.c:16236
+msgid "It is your turn"
+msgstr ""
+
+#: backend.c:16287 backend.c:16294 backend.c:16380 backend.c:16387
+msgid "Wait until your turn."
+msgstr ""
+
+#: backend.c:16299
+msgid "No hint available"
+msgstr ""
+
+#: backend.c:16314 backend.c:16345 ngamelist.c:365
+msgid "Game list not loaded or empty"
+msgstr ""
+
+#: backend.c:16352
+msgid "Book file exists! Try again for overwrite."
+msgstr ""
+
+#: backend.c:16833
+#, c-format
+msgid "Error writing to %s chess program"
+msgstr ""
+
+#: backend.c:16836 backend.c:16867
+#, c-format
+msgid "%s program exits in draw position (%s)"
+msgstr ""
+
+#: backend.c:16862
+#, c-format
+msgid "Error: %s chess program (%s) exited unexpectedly"
+msgstr ""
+
+#: backend.c:16880
+#, c-format
+msgid "Error reading from %s chess program (%s)"
+msgstr ""
+
+#: backend.c:17312
+#, c-format
+msgid "%s engine has too many options\n"
+msgstr ""
+
+#: backend.c:17468
+msgid "Displayed move is not current"
+msgstr ""
+
+#: backend.c:17477
+msgid "Could not parse move"
+msgstr ""
+
+#: backend.c:17602 backend.c:17624
+msgid "Both flags fell"
+msgstr ""
+
+#: backend.c:17604
+msgid "White's flag fell"
+msgstr ""
+
+#: backend.c:17626
+msgid "Black's flag fell"
+msgstr ""
+
+#: backend.c:17757
+msgid "Clock adjustment not allowed in auto-flag mode"
+msgstr ""
+
+#: backend.c:18719
+msgid "Bad FEN position in clipboard"
+msgstr ""
+
+#: book.c:598 book.c:874
+msgid "Polyglot book not valid"
+msgstr ""
+
+#: book.c:722
+msgid "Book Fault"
+msgstr ""
+
+#: book.c:877
+msgid "Hash keys are different"
+msgstr ""
+
+#: book.c:1053
+msgid "Could not create book"
+msgstr ""
+
+#: dialogs.c:286
+msgid "Tournament file:          "
+msgstr ""
+
+#: dialogs.c:287
+msgid "For concurrent playing of tourney with multiple XBoards:"
+msgstr ""
+
+#: dialogs.c:288
+msgid "Sync after round"
+msgstr ""
+
+#: dialogs.c:289
+msgid "Sync after cycle"
+msgstr ""
+
+#: dialogs.c:290
+msgid "Tourney participants:"
+msgstr ""
+
+#: dialogs.c:291
+msgid "Select Engine:"
+msgstr ""
+
+#: dialogs.c:299
+msgid "Tourney type (0 = round-robin, 1 = gauntlet):"
+msgstr ""
+
+#: dialogs.c:300
+msgid "Number of tourney cycles (or Swiss rounds):"
+msgstr ""
+
+#: dialogs.c:301
+msgid "Default Number of Games in Match (or Pairing):"
+msgstr ""
+
+#: dialogs.c:302
+msgid "Pause between Match Games (msec):"
+msgstr ""
+
+#: dialogs.c:303
+msgid "Save Tourney Games on:"
+msgstr ""
+
+#: dialogs.c:304
+msgid "Game File with Opening Lines:"
+msgstr ""
+
+#: dialogs.c:305
+msgid "Game Number (-1 or -2 = Auto-Increment):"
+msgstr ""
+
+#: dialogs.c:306
+msgid "File with Start Positions:"
+msgstr ""
+
+#: dialogs.c:307
+msgid "Position Number (-1 or -2 = Auto-Increment):"
+msgstr ""
+
+#: dialogs.c:308
+msgid "Rewind Index after this many Games (0 = never):"
+msgstr ""
+
+#: dialogs.c:309
+msgid "Disable own engine books by default"
+msgstr ""
+
+#: dialogs.c:310 dialogs.c:1840
+msgid "Time Control"
+msgstr "დროის კონტროლი"
+
+#: dialogs.c:311
+msgid "Common Engine"
+msgstr ""
+
+#: dialogs.c:312 dialogs.c:446
+msgid "General Options"
+msgstr "ზოგადი პარამეტრები"
+
+#: dialogs.c:313
+msgid "Continue Later"
+msgstr ""
+
+#: dialogs.c:314
+msgid "Replace Engine"
+msgstr ""
+
+#: dialogs.c:315
+msgid "Upgrade Engine"
+msgstr ""
+
+#: dialogs.c:316
+msgid "Clone Tourney"
+msgstr ""
+
+#: dialogs.c:356
+msgid "First you must specify an existing tourney file to clone"
+msgstr ""
+
+#: dialogs.c:372 dialogs.c:1549
+msgid "# no engines are installed"
+msgstr ""
+
+#: dialogs.c:380
+msgid "Internal error: PARTICIPANTS set wrong"
+msgstr ""
+
+#: dialogs.c:388
+msgid "Tournament Options"
+msgstr ""
+
+#: dialogs.c:407
+msgid "Absolute Analysis Scores"
+msgstr ""
+
+#: dialogs.c:408
+msgid "Almost Always Queen (Detour Under-Promote)"
+msgstr ""
+
+#: dialogs.c:409 menus.c:729
+msgid "Animate Dragging"
+msgstr ""
+
+#: dialogs.c:410 menus.c:730
+msgid "Animate Moving"
+msgstr ""
+
+#: dialogs.c:411 menus.c:731
+msgid "Auto Flag"
+msgstr ""
+
+#: dialogs.c:412 menus.c:732
+msgid "Auto Flip View"
+msgstr ""
+
+#: dialogs.c:413 menus.c:733
+msgid "Blindfold"
+msgstr ""
+
+#. TRANSLATORS: the drop menu is used to drop a piece, e.g. during bughouse or editing a position
+#: dialogs.c:415
+msgid "Drop Menu"
+msgstr ""
+
+#: dialogs.c:416
+msgid "Enable Variation Trees"
+msgstr ""
+
+#: dialogs.c:417
+msgid "Headers in Engine Output Window"
+msgstr ""
+
+#: dialogs.c:418
+msgid "Hide Thinking from Human"
+msgstr ""
+
+#: dialogs.c:419 menus.c:738
+msgid "Highlight Last Move"
+msgstr ""
+
+#: dialogs.c:420
+msgid "Highlight with Arrow"
+msgstr ""
+
+#: dialogs.c:421 menus.c:741
+msgid "One-Click Moving"
+msgstr ""
+
+#: dialogs.c:422
+msgid "Periodic Updates (in Analysis Mode)"
+msgstr ""
+
+#: dialogs.c:424
+msgid "Play Move(s) of Clicked PV (Analysis)"
+msgstr ""
+
+#: dialogs.c:425 dialogs.c:626 menus.c:743
+msgid "Ponder Next Move"
+msgstr ""
+
+#: dialogs.c:426
+msgid "Popup Exit Messages"
+msgstr ""
+
+#: dialogs.c:427 menus.c:745
+msgid "Popup Move Errors"
+msgstr ""
+
+#: dialogs.c:428
+msgid "Scores in Move List"
+msgstr ""
+
+#: dialogs.c:429
+msgid "Show Coordinates"
+msgstr ""
+
+#: dialogs.c:430
+msgid "Show Target Squares"
+msgstr ""
+
+#: dialogs.c:431
+msgid "Sticky Windows"
+msgstr ""
+
+#: dialogs.c:432 menus.c:748
+msgid "Test Legality"
+msgstr ""
+
+#: dialogs.c:433
+msgid "Top-Level Dialogs"
+msgstr ""
+
+#: dialogs.c:434
+msgid "Flash Moves (0 = no flashing):"
+msgstr ""
+
+#: dialogs.c:435
+msgid "Flash Rate (high = fast):"
+msgstr ""
+
+#: dialogs.c:436
+msgid "Animation Speed (high = slow):"
+msgstr ""
+
+#: dialogs.c:437
+msgid "Zoom factor in Evaluation Graph:"
+msgstr ""
+
+#: dialogs.c:457
+msgid "Normal"
+msgstr "ნორმალური"
+
+#: dialogs.c:458
+msgid "Makruk"
+msgstr ""
+
+#: dialogs.c:459
+msgid "FRC"
+msgstr ""
+
+#: dialogs.c:460
+msgid "Shatranj"
+msgstr ""
+
+#: dialogs.c:461
+msgid "Wild castle"
+msgstr ""
+
+#: dialogs.c:462
+msgid "Knightmate"
+msgstr ""
+
+#: dialogs.c:463
+msgid "No castle"
+msgstr ""
+
+#: dialogs.c:464
+msgid "Cylinder *"
+msgstr ""
+
+#: dialogs.c:465
+msgid "3-checks"
+msgstr ""
+
+#: dialogs.c:466
+msgid "berolina *"
+msgstr ""
+
+#: dialogs.c:467
+msgid "atomic"
+msgstr ""
+
+#: dialogs.c:468
+msgid "two kings"
+msgstr ""
+
+#: dialogs.c:469
+msgid " "
+msgstr ""
+
+#: dialogs.c:470
+msgid "Spartan"
+msgstr ""
+
+#: dialogs.c:471
+msgid "Board size ( -1 = default for selected variant):"
+msgstr ""
+
+#: dialogs.c:472
+msgid "Number of Board Ranks:"
+msgstr ""
+
+#: dialogs.c:473
+msgid "Number of Board Files:"
+msgstr ""
+
+#: dialogs.c:474
+msgid "Holdings Size:"
+msgstr ""
+
+#: dialogs.c:476
+msgid ""
+"Variants marked with * can only be played\n"
+"with legality testing off."
+msgstr ""
+
+#: dialogs.c:478
+msgid "ASEAN"
+msgstr ""
+
+#: dialogs.c:479
+msgid "Great Shatranj (10x8)"
+msgstr ""
+
+#: dialogs.c:480
+msgid "Seirawan"
+msgstr ""
+
+#: dialogs.c:481
+msgid "Falcon (10x8)"
+msgstr ""
+
+#: dialogs.c:482
+msgid "Superchess"
+msgstr ""
+
+#: dialogs.c:483
+msgid "Capablanca (10x8)"
+msgstr ""
+
+#: dialogs.c:484
+msgid "Crazyhouse"
+msgstr ""
+
+#: dialogs.c:485
+msgid "Gothic (10x8)"
+msgstr ""
+
+#: dialogs.c:486
+msgid "Bughouse"
+msgstr ""
+
+#: dialogs.c:487
+msgid "Janus (10x8)"
+msgstr ""
+
+#: dialogs.c:488
+msgid "Suicide"
+msgstr ""
+
+#: dialogs.c:489
+msgid "CRC (10x8)"
+msgstr ""
+
+#: dialogs.c:490
+msgid "give-away"
+msgstr ""
+
+#: dialogs.c:491
+msgid "grand (10x10)"
+msgstr ""
+
+#: dialogs.c:492
+msgid "losers"
+msgstr ""
+
+#: dialogs.c:493
+msgid "shogi (9x9)"
+msgstr ""
+
+#: dialogs.c:494
+msgid "fairy"
+msgstr "ფერია"
+
+#: dialogs.c:495
+msgid "xiangqi (9x10)"
+msgstr ""
+
+#: dialogs.c:496
+msgid "mighty lion"
+msgstr ""
+
+#: dialogs.c:497
+msgid "courier (12x8)"
+msgstr ""
+
+#: dialogs.c:498
+msgid "elven chess (10x10)"
+msgstr ""
+
+#: dialogs.c:499
+msgid "chu shogi (12x12)"
+msgstr ""
+
+#: dialogs.c:543
+#, c-format
+msgid "Warning: second engine (%s) does not support this!"
+msgstr ""
+
+#: dialogs.c:572
+#, c-format
+msgid "Only bughouse is not available in viewer mode."
+msgstr ""
+
+#: dialogs.c:573
+#, c-format
+msgid ""
+"All variants not supported by the first engine\n"
+"(currently %s) are disabled."
+msgstr ""
+
+#: dialogs.c:595
+msgid "New Variant"
+msgstr ""
+
+#: dialogs.c:627
+msgid "Maximum Number of CPUs per Engine:"
+msgstr ""
+
+#: dialogs.c:628
+msgid "Polygot Directory:"
+msgstr ""
+
+#: dialogs.c:629
+msgid "Hash-Table Size (MB):"
+msgstr ""
+
+#: dialogs.c:630
+msgid "EGTB Path:"
+msgstr ""
+
+#: dialogs.c:631
+msgid "EGTB Cache Size (MB):"
+msgstr ""
+
+#: dialogs.c:632
+msgid "Use GUI Book"
+msgstr ""
+
+#: dialogs.c:633
+msgid "Opening-Book Filename:"
+msgstr ""
+
+#: dialogs.c:634
+msgid "Book Depth (moves):"
+msgstr ""
+
+#: dialogs.c:635
+msgid "Book Variety (0) vs. Strength (100):"
+msgstr ""
+
+#: dialogs.c:636
+msgid "Engine #1 Has Own Book"
+msgstr ""
+
+#: dialogs.c:637
+msgid "Engine #2 Has Own Book          "
+msgstr ""
+
+#: dialogs.c:648
+msgid "Common Engine Settings"
+msgstr ""
+
+#: dialogs.c:654
+msgid "Detect all Mates"
+msgstr ""
+
+#: dialogs.c:655
+msgid "Verify Engine Result Claims"
+msgstr ""
+
+#: dialogs.c:656
+msgid "Draw if Insufficient Mating Material"
+msgstr ""
+
+#: dialogs.c:657
+msgid "Adjudicate Trivial Draws (3-Move Delay)"
+msgstr ""
+
+#: dialogs.c:658
+msgid "N-Move Rule:"
+msgstr ""
+
+#: dialogs.c:659
+msgid "N-fold Repeats:"
+msgstr ""
+
+#: dialogs.c:660
+msgid "Draw after N Moves Total:"
+msgstr ""
+
+#: dialogs.c:661
+msgid "Win / Loss Threshold:"
+msgstr ""
+
+#: dialogs.c:662
+msgid "Negate Score of Engine #1"
+msgstr ""
+
+#: dialogs.c:663
+msgid "Negate Score of Engine #2"
+msgstr ""
+
+#: dialogs.c:670
+msgid "Adjudicate non-ICS Games"
+msgstr ""
+
+#: dialogs.c:683
+msgid "Auto-Kibitz"
+msgstr ""
+
+#: dialogs.c:684
+msgid "Auto-Comment"
+msgstr ""
+
+#: dialogs.c:685
+msgid "Auto-Observe"
+msgstr ""
+
+#: dialogs.c:686
+msgid "Auto-Raise Board"
+msgstr ""
+
+#: dialogs.c:687
+msgid "Auto-Create Logon Script"
+msgstr ""
+
+#: dialogs.c:688
+msgid "Background Observe while Playing"
+msgstr ""
+
+#: dialogs.c:689
+msgid "Dual Board for Background-Observed Game"
+msgstr ""
+
+#: dialogs.c:690
+msgid "Get Move List"
+msgstr ""
+
+#: dialogs.c:691
+msgid "Quiet Play"
+msgstr ""
+
+#: dialogs.c:692
+msgid "Seek Graph"
+msgstr "მეტოქეების გრაფიკი"
+
+#: dialogs.c:693
+msgid "Auto-Refresh Seek Graph"
+msgstr ""
+
+#: dialogs.c:694
+msgid "Auto-InputBox PopUp"
+msgstr ""
+
+#: dialogs.c:695
+msgid "Quit after game"
+msgstr ""
+
+#: dialogs.c:696
+msgid "Premove"
+msgstr ""
+
+#: dialogs.c:697
+msgid "Premove for White"
+msgstr ""
+
+#: dialogs.c:698
+msgid "First White Move:"
+msgstr ""
+
+#: dialogs.c:699
+msgid "Premove for Black"
+msgstr ""
+
+#: dialogs.c:700
+msgid "First Black Move:"
+msgstr ""
+
+#: dialogs.c:702
+msgid "Alarm"
+msgstr "განგაში"
+
+#: dialogs.c:703
+msgid "Alarm Time (msec):"
+msgstr ""
+
+#: dialogs.c:705
+msgid "Colorize Messages"
+msgstr ""
+
+#: dialogs.c:706
+msgid "Shout Text Colors:"
+msgstr ""
+
+#: dialogs.c:707
+msgid "S-Shout Text Colors:"
+msgstr ""
+
+#: dialogs.c:708
+msgid "Channel #1 Text Colors:"
+msgstr ""
+
+#: dialogs.c:709
+msgid "Other Channel Text Colors:"
+msgstr ""
+
+#: dialogs.c:710
+msgid "Kibitz Text Colors:"
+msgstr ""
+
+#: dialogs.c:711
+msgid "Tell Text Colors:"
+msgstr ""
+
+#: dialogs.c:712
+msgid "Challenge Text Colors:"
+msgstr ""
+
+#: dialogs.c:713
+msgid "Request Text Colors:"
+msgstr ""
+
+#: dialogs.c:714
+msgid "Seek Text Colors:"
+msgstr ""
+
+#: dialogs.c:715
+msgid "Other Text Colors:"
+msgstr ""
+
+#: dialogs.c:722
+msgid "ICS Options"
+msgstr ""
+
+#: dialogs.c:727
+msgid "Exact position match"
+msgstr ""
+
+#: dialogs.c:727
+msgid "Shown position is subset"
+msgstr ""
+
+#: dialogs.c:727
+msgid "Same material with exactly same Pawn chain"
+msgstr ""
+
+#: dialogs.c:728
+msgid "Same material"
+msgstr ""
+
+#: dialogs.c:728
+msgid "Material range (top board half optional)"
+msgstr ""
+
+#: dialogs.c:728
+msgid "Material difference (optional stuff balanced)"
+msgstr ""
+
+#: dialogs.c:743
+msgid "Auto-Display Tags"
+msgstr ""
+
+#: dialogs.c:744
+msgid "Auto-Display Comment"
+msgstr ""
+
+#: dialogs.c:745
+msgid ""
+"Auto-Play speed of loaded games\n"
+"(0 = instant, -1 = off):"
+msgstr ""
+
+#: dialogs.c:746
+msgid "Seconds per Move:"
+msgstr ""
+
+#: dialogs.c:747
+msgid ""
+"\n"
+"options to use in game-viewer mode:"
+msgstr ""
+
+#: dialogs.c:749
+msgid ""
+"\n"
+"Thresholds for position filtering in game list:"
+msgstr ""
+
+#: dialogs.c:750
+msgid "Elo of strongest player at least:"
+msgstr ""
+
+#: dialogs.c:751
+msgid "Elo of weakest player at least:"
+msgstr ""
+
+#: dialogs.c:752
+msgid "No games before year:"
+msgstr ""
+
+#: dialogs.c:753
+msgid "Minimum nr consecutive positions:"
+msgstr ""
+
+#: dialogs.c:755
+msgid "Search mode:"
+msgstr ""
+
+#: dialogs.c:756
+msgid "Also match reversed colors"
+msgstr ""
+
+#: dialogs.c:757
+msgid "Also match left-right flipped position"
+msgstr ""
+
+#: dialogs.c:766
+msgid "Load Game Options"
+msgstr ""
+
+#: dialogs.c:778
+msgid "Auto-Save Games"
+msgstr ""
+
+#: dialogs.c:779
+msgid "Own Games Only"
+msgstr ""
+
+#: dialogs.c:780
+msgid "Save Games on File:"
+msgstr ""
+
+#: dialogs.c:781
+msgid "Save Final Positions on File:"
+msgstr ""
+
+#: dialogs.c:782
+msgid "PGN Event Header:"
+msgstr ""
+
+#: dialogs.c:783
+msgid "Old Save Style (as opposed to PGN)"
+msgstr ""
+
+#: dialogs.c:784
+msgid "Include Number Tag in tourney PGN"
+msgstr ""
+
+#: dialogs.c:785
+msgid "Save Score/Depth Info in PGN"
+msgstr ""
+
+#: dialogs.c:786
+msgid "Save Out-of-Book Info in PGN           "
+msgstr ""
+
+#: dialogs.c:793
+msgid "Save Game Options"
+msgstr ""
+
+#: dialogs.c:802
+msgid "No Sound"
+msgstr "ხმის გარეშე"
+
+#: dialogs.c:803
+msgid "Default Beep"
+msgstr ""
+
+#: dialogs.c:804
+msgid "Above WAV File"
+msgstr ""
+
+#: dialogs.c:805
+msgid "Car Horn"
+msgstr ""
+
+#: dialogs.c:806
+msgid "Cymbal"
+msgstr "თეფში"
+
+#: dialogs.c:807
+msgid "Ding"
+msgstr "რეკვა"
+
+#: dialogs.c:808
+msgid "Gong"
+msgstr ""
+
+#: dialogs.c:809
+msgid "Laser"
+msgstr "ლაზერი"
+
+#: dialogs.c:810
+msgid "Penalty"
+msgstr "ჯარიმა"
+
+#: dialogs.c:811
+msgid "Phone"
+msgstr "ტელეფონი"
+
+#: dialogs.c:812
+msgid "Pop"
+msgstr "პოპი"
+
+#: dialogs.c:813
+msgid "Roar"
+msgstr ""
+
+#: dialogs.c:814
+msgid "Slap"
+msgstr "გალაწუნება"
+
+#: dialogs.c:815
+msgid "Wood Thunk"
+msgstr ""
+
+#: dialogs.c:817
+msgid "User File"
+msgstr ""
+
+#: dialogs.c:840
+msgid "User WAV File:"
+msgstr ""
+
+#: dialogs.c:841
+msgid "Sound Program:"
+msgstr ""
+
+#: dialogs.c:842
+msgid "Try-Out Sound:"
+msgstr ""
+
+#: dialogs.c:843
+msgid "Play"
+msgstr "დაკვრა"
+
+#: dialogs.c:844
+msgid "Move:"
+msgstr "გადაადგილება:"
+
+#: dialogs.c:845
+msgid "Win:"
+msgstr ""
+
+#: dialogs.c:846
+msgid "Lose:"
+msgstr ""
+
+#: dialogs.c:847
+msgid "Draw:"
+msgstr "ფრე:"
+
+#: dialogs.c:848
+msgid "Unfinished:"
+msgstr "დაუსრულებელი:"
+
+#: dialogs.c:849
+msgid "Alarm:"
+msgstr "მაღვიძარა:"
+
+#: dialogs.c:850
+msgid "Challenge:"
+msgstr ""
+
+#: dialogs.c:852
+msgid "Sounds Directory:"
+msgstr ""
+
+#: dialogs.c:853
+msgid "Shout:"
+msgstr ""
+
+#: dialogs.c:854
+msgid "S-Shout:"
+msgstr ""
+
+#: dialogs.c:855
+msgid "Channel:"
+msgstr "არხი:"
+
+#: dialogs.c:856
+msgid "Channel 1:"
+msgstr ""
+
+#: dialogs.c:857
+msgid "Tell:"
+msgstr ""
+
+#: dialogs.c:858
+msgid "Kibitz:"
+msgstr ""
+
+#: dialogs.c:859
+msgid "Request:"
+msgstr ""
+
+#: dialogs.c:860
+msgid "Lion roar:"
+msgstr ""
+
+#: dialogs.c:861
+msgid "Seek:"
+msgstr "გადახვევა:"
+
+#: dialogs.c:877
+msgid "Sound Options"
+msgstr "ხმის პარამეტრები"
+
+#: dialogs.c:893
+msgid "Selectable themes:"
+msgstr ""
+
+#: dialogs.c:895
+msgid "New name for current theme:"
+msgstr ""
+
+#: dialogs.c:898
+msgid "White Piece Color:"
+msgstr ""
+
+#. TRANSLATORS: R = single letter for the color red
+#: dialogs.c:901 dialogs.c:910 dialogs.c:916 dialogs.c:922 dialogs.c:928
+#: dialogs.c:934
+msgid "R"
+msgstr "მარჯ"
+
+#. TRANSLATORS: G = single letter for the color green
+#: dialogs.c:903 dialogs.c:911 dialogs.c:917 dialogs.c:923 dialogs.c:929
+#: dialogs.c:935
+msgid "G"
+msgstr "სოლ"
+
+#. TRANSLATORS: B = single letter for the color blue
+#: dialogs.c:905 dialogs.c:912 dialogs.c:918 dialogs.c:924 dialogs.c:930
+#: dialogs.c:936 dialogs.c:1650 dialogs.c:1656 dialogs.c:1662 dialogs.c:1668
+#: dialogs.c:1674 dialogs.c:1680 dialogs.c:1686
+msgid "B"
+msgstr "B"
+
+#. TRANSLATORS: D = single letter to make a color darker
+#: dialogs.c:907 dialogs.c:913 dialogs.c:919 dialogs.c:925 dialogs.c:931
+#: dialogs.c:937
+msgid "D"
+msgstr "მ"
+
+#: dialogs.c:908
+msgid "Black Piece Color:"
+msgstr ""
+
+#: dialogs.c:914
+msgid "Light Square Color:"
+msgstr ""
+
+#: dialogs.c:920
+msgid "Dark Square Color:"
+msgstr ""
+
+#: dialogs.c:926
+msgid "Highlight Color:"
+msgstr ""
+
+#: dialogs.c:932
+msgid "Premove Highlight Color:"
+msgstr ""
+
+#: dialogs.c:938
+msgid "Flip Pieces Shogi Style        (Colored buttons restore default)"
+msgstr ""
+
+#: dialogs.c:940
+msgid "Mono Mode"
+msgstr ""
+
+#: dialogs.c:941
+msgid "Logo Size (0=off, requires restart):"
+msgstr ""
+
+#: dialogs.c:942
+msgid "Line Gap (-1 = default for board size):"
+msgstr ""
+
+#: dialogs.c:943
+msgid "Use Board Textures"
+msgstr ""
+
+#: dialogs.c:944
+msgid "Light-Squares Texture File:"
+msgstr ""
+
+#: dialogs.c:945
+msgid "Dark-Squares Texture File:"
+msgstr ""
+
+#: dialogs.c:946
+msgid "Use external piece bitmaps with their own colors"
+msgstr ""
+
+#: dialogs.c:947
+msgid "Directory with Pieces Images:"
+msgstr ""
+
+#: dialogs.c:1018
+msgid "# no themes are defined"
+msgstr ""
+
+#: dialogs.c:1030
+msgid "Board Options"
+msgstr ""
+
+#: dialogs.c:1101 menus.c:646
+msgid "ICS text menu"
+msgstr ""
+
+#: dialogs.c:1130
+msgid "clear"
+msgstr "clear"
+
+#: dialogs.c:1131
+msgid "save changes"
+msgstr ""
+
+#: dialogs.c:1229
+msgid "add next move"
+msgstr ""
+
+#: dialogs.c:1230
+msgid "commit changes"
+msgstr ""
+
+#: dialogs.c:1253
+msgid "Edit book"
+msgstr ""
+
+#: dialogs.c:1270 dialogs.c:1277 menus.c:648
+msgid "Tags"
+msgstr "ჭდეები"
+
+#: dialogs.c:1285
+msgid "Registered Engines"
+msgstr ""
+
+#: dialogs.c:1401
+msgid "ICS input box"
+msgstr ""
+
+#: dialogs.c:1433
+msgid "Type a move"
+msgstr ""
+
+#: dialogs.c:1459
+msgid "Engine has no options"
+msgstr ""
+
+#: dialogs.c:1461
+msgid "Engine Settings"
+msgstr ""
+
+#: dialogs.c:1502
+msgid "Select engine from list:"
+msgstr ""
+
+#: dialogs.c:1505
+msgid "or specify one below:"
+msgstr ""
+
+#: dialogs.c:1506
+msgid "Nickname (optional):"
+msgstr "მეტსახელი (არასავალდებულო):"
+
+#: dialogs.c:1507
+msgid "Use nickname in PGN player tags of engine-engine games"
+msgstr ""
+
+#: dialogs.c:1508
+msgid "Engine Directory:"
+msgstr ""
+
+#: dialogs.c:1509
+msgid "Engine Command:"
+msgstr ""
+
+#: dialogs.c:1510
+msgid "(Directory will be derived from engine path when empty)"
+msgstr ""
+
+#: dialogs.c:1511
+msgid "UCI"
+msgstr "UCI"
+
+#: dialogs.c:1512
+msgid "USI/UCCI (uses specified -uxiAdapter)"
+msgstr ""
+
+#: dialogs.c:1513
+msgid "WB protocol v1 (do not wait for engine features)"
+msgstr ""
+
+#: dialogs.c:1514
+msgid "Must not use GUI book"
+msgstr ""
+
+#: dialogs.c:1515
+msgid "Add this engine to the list"
+msgstr ""
+
+#: dialogs.c:1516
+msgid "Force current variant with this engine"
+msgstr ""
+
+#: dialogs.c:1570
+msgid "Load first engine"
+msgstr ""
+
+#: dialogs.c:1576
+msgid "Load second engine"
+msgstr ""
+
+#: dialogs.c:1599
+msgid "shuffle"
+msgstr "არეულად"
+
+#: dialogs.c:1600
+msgid "Fischer castling"
+msgstr ""
+
+#: dialogs.c:1601
+msgid "Start-position number:"
+msgstr ""
+
+#: dialogs.c:1602
+msgid "randomize"
+msgstr ""
+
+#: dialogs.c:1603
+msgid "pick fixed"
+msgstr ""
+
+#: dialogs.c:1620
+msgid "New Shuffle Game"
+msgstr ""
+
+#: dialogs.c:1647
+msgid "Clocks (requires restart):"
+msgstr ""
+
+#: dialogs.c:1648 dialogs.c:1654 dialogs.c:1660 dialogs.c:1666 dialogs.c:1672
+#: dialogs.c:1678 dialogs.c:1684
+msgid "+"
+msgstr ""
+
+#: dialogs.c:1649 dialogs.c:1655 dialogs.c:1661 dialogs.c:1667 dialogs.c:1673
+#: dialogs.c:1679 dialogs.c:1685
+msgid "-"
+msgstr ""
+
+#: dialogs.c:1651 dialogs.c:1657 dialogs.c:1663 dialogs.c:1669 dialogs.c:1675
+#: dialogs.c:1681 dialogs.c:1687
+msgid "I"
+msgstr "I"
+
+#: dialogs.c:1652 dialogs.c:1658 dialogs.c:1664 dialogs.c:1670 dialogs.c:1676
+#: dialogs.c:1682 dialogs.c:1688
+msgid "*"
+msgstr ""
+
+#: dialogs.c:1653
+msgid "Message (above board):"
+msgstr ""
+
+#: dialogs.c:1659
+msgid "ICS Chat/Console:"
+msgstr ""
+
+#: dialogs.c:1665
+msgid "Edit tags / book / engine list:"
+msgstr ""
+
+#: dialogs.c:1671
+msgid "Edit comments:"
+msgstr ""
+
+#: dialogs.c:1677
+msgid "Move history / Engine Output:"
+msgstr ""
+
+#: dialogs.c:1683
+msgid "Game list:"
+msgstr ""
+
+#: dialogs.c:1689
+msgid ""
+"\n"
+"The * buttons will set the font to the one selected below:"
+msgstr ""
+
+#: dialogs.c:1743
+msgid "This only works in the GTK build"
+msgstr ""
+
+#: dialogs.c:1744
+msgid "Fonts"
+msgstr "ფონტები"
+
+#: dialogs.c:1764
+msgid "classical"
+msgstr ""
+
+#: dialogs.c:1765
+msgid "incremental"
+msgstr ""
+
+#: dialogs.c:1766
+msgid "fixed max"
+msgstr ""
+
+#: dialogs.c:1767
+msgid "Divide entered times by 60"
+msgstr ""
+
+#: dialogs.c:1768
+msgid "Moves per session:"
+msgstr ""
+
+#: dialogs.c:1769
+msgid "Initial time (min):"
+msgstr ""
+
+#: dialogs.c:1770
+msgid "Increment or max (sec/move):"
+msgstr ""
+
+#: dialogs.c:1771
+msgid "Time-Odds factors:"
+msgstr ""
+
+#: dialogs.c:1772
+msgid "Engine #1"
+msgstr ""
+
+#: dialogs.c:1773
+msgid "Engine #2 / Human"
+msgstr ""
+
+#: dialogs.c:1814 dialogs.c:1817 dialogs.c:1822 dialogs.c:1823
+#: gtk/xoptions.c:183
+msgid "Unused"
+msgstr "გამოუყენებელი"
+
+#: dialogs.c:1832
+msgid "Changing time control during a game is not implemented"
+msgstr ""
+
+#: dialogs.c:1869
+msgid "Error writing to chess program"
+msgstr ""
+
+#: dialogs.c:1937 gtk/xoptions.c:1775 xaw/xoptions.c:1341
+msgid "Cancel"
+msgstr "გაუქმება"
+
+#: dialogs.c:1942 dialogs.c:2695 dialogs.c:2699
+msgid "King"
+msgstr "მეფე"
+
+#: dialogs.c:1945
+msgid "Captain"
+msgstr ""
+
+#: dialogs.c:1946
+msgid "Lieutenant"
+msgstr ""
+
+#: dialogs.c:1947
+msgid "General"
+msgstr "ზოგადი"
+
+#: dialogs.c:1948
+msgid "Warlord"
+msgstr ""
+
+#: dialogs.c:1950 dialogs.c:2694 dialogs.c:2698 dialogs.c:2717
+msgid "Knight"
+msgstr ""
+
+#: dialogs.c:1951 dialogs.c:2694 dialogs.c:2698 dialogs.c:2717
+msgid "Bishop"
+msgstr "ბიშოპი"
+
+#: dialogs.c:1952 dialogs.c:2694 dialogs.c:2698 dialogs.c:2717
+msgid "Rook"
+msgstr ""
+
+#: dialogs.c:1956 dialogs.c:2696 dialogs.c:2700
+msgid "Archbishop"
+msgstr ""
+
+#: dialogs.c:1957 dialogs.c:2696 dialogs.c:2700
+msgid "Chancellor"
+msgstr ""
+
+#: dialogs.c:1959 dialogs.c:2695 dialogs.c:2699 dialogs.c:2717
+msgid "Queen"
+msgstr "დედოფალი"
+
+#: dialogs.c:1961
+msgid "Lion"
+msgstr "Lion"
+
+#: dialogs.c:1965
+msgid "Defer"
+msgstr "გადადება"
+
+#: dialogs.c:1966 dialogs.c:2696 dialogs.c:2700
+msgid "Promote"
+msgstr "დაწინაურება"
+
+#: dialogs.c:2023
+msgid "Chats:"
+msgstr ""
+
+#: dialogs.c:2024 dialogs.c:2025 dialogs.c:2026 dialogs.c:2027 dialogs.c:2028
+#: dialogs.c:2134 dialogs.c:2199 dialogs.c:2231
+msgid "New Chat"
+msgstr "ახალი ჩატი"
+
+#: dialogs.c:2031
+msgid "Chat partner:"
+msgstr ""
+
+#: dialogs.c:2032
+msgid "End Chat"
+msgstr ""
+
+#: dialogs.c:2033
+msgid "Hide"
+msgstr "დამალვა"
+
+#: dialogs.c:2260
+msgid "ICS Interaction"
+msgstr ""
+
+#: dialogs.c:2345
+msgid "factory"
+msgstr "ქარხანა"
+
+#: dialogs.c:2346
+msgid "up"
+msgstr "მაღლა"
+
+#: dialogs.c:2347
+msgid "down"
+msgstr "დაბლა"
+
+#: dialogs.c:2366
+msgid "No tag selected"
+msgstr "ჭდე მონიშნული არაა"
+
+#: dialogs.c:2397
+msgid "Game-list options"
+msgstr ""
+
+#: dialogs.c:2475 dialogs.c:2489
+msgid "Error"
+msgstr "შეცდომა"
+
+#: dialogs.c:2518
+msgid "Fatal Error"
+msgstr "ფატალური შეცდომა"
+
+#: dialogs.c:2518
+msgid "Exiting"
+msgstr ""
+
+#: dialogs.c:2529
+msgid "Information"
+msgstr "ინფორმაცია"
+
+#: dialogs.c:2536
+msgid "Note"
+msgstr "შენიშვნა"
+
+#: dialogs.c:2694 dialogs.c:2987 dialogs.c:2990
+msgid "White"
+msgstr "თეთრი"
+
+#: dialogs.c:2694 dialogs.c:2698 dialogs.c:2717
+msgid "Pawn"
+msgstr ""
+
+#: dialogs.c:2695 dialogs.c:2699
+msgid "Elephant"
+msgstr "სპილო"
+
+#: dialogs.c:2695 dialogs.c:2699
+msgid "Cannon"
+msgstr "ზარბაზანი"
+
+#: dialogs.c:2696 dialogs.c:2700
+msgid "Demote"
+msgstr "დაქვეითება"
+
+#: dialogs.c:2697 dialogs.c:2701
+msgid "Empty square"
+msgstr ""
+
+#: dialogs.c:2697 dialogs.c:2701
+msgid "Clear board"
+msgstr ""
+
+#: dialogs.c:2698 dialogs.c:2999 dialogs.c:3002
+msgid "Black"
+msgstr "შავი"
+
+#: dialogs.c:2798
+msgid "_File"
+msgstr "_ფაილი"
+
+#: dialogs.c:2799
+msgid "_Edit"
+msgstr "_ჩასწორება"
+
+#: dialogs.c:2800
+msgid "_View"
+msgstr "_ხედი"
+
+#: dialogs.c:2801
+msgid "_Mode"
+msgstr "რეჟი_მი"
+
+#: dialogs.c:2802
+msgid "_Action"
+msgstr "_ქმედება"
+
+#: dialogs.c:2803
+msgid "E_ngine"
+msgstr ""
+
+#: dialogs.c:2804
+msgid "_Options"
+msgstr "_პარამეტრები"
+
+#: dialogs.c:2805
+msgid "_Help"
+msgstr "_დახმარება"
+
+#: dialogs.c:2815
+msgid "<<"
+msgstr ""
+
+#: dialogs.c:2816
+msgid "<"
+msgstr ""
+
+#: dialogs.c:2818
+msgid ">"
+msgstr ""
+
+#: dialogs.c:2819
+msgid ">>"
+msgstr ""
+
+#: dialogs.c:3107
+msgid "Directories:"
+msgstr "უჯრები:"
+
+#: dialogs.c:3108
+msgid "Files:"
+msgstr "ფაილები:"
+
+#: dialogs.c:3109
+msgid "by name"
+msgstr "სახელით"
+
+#: dialogs.c:3110
+msgid "by type"
+msgstr "ტიპით"
+
+#: dialogs.c:3113
+msgid "Filename:"
+msgstr "ფაილის სახელი:"
+
+#: dialogs.c:3114
+msgid "New directory"
+msgstr "ახალი საქაღალდე"
+
+#: dialogs.c:3115
+msgid "File type:"
+msgstr "ფაილის ტიპი:"
+
+#: dialogs.c:3190
+msgid "Contents of"
+msgstr ""
+
+#: dialogs.c:3216
+msgid "  next page"
+msgstr ""
+
+#: dialogs.c:3233
+msgid "FIRST TYPE DIRECTORY NAME HERE"
+msgstr ""
+
+#: dialogs.c:3234
+msgid "TRY ANOTHER NAME"
+msgstr ""
+
+#: draw.c:405
+msgid ""
+"No default pieces installed!\n"
+"Select your own using '-pieceImageDirectory'."
+msgstr ""
+
+#: engineoutput.c:112 menus.c:642
+#, c-format
+msgid "Engine Output"
+msgstr ""
+
+#: engineoutput.c:122
+#, c-format
+msgid "%s (%d reversible ply)"
+msgid_plural "%s (%d reversible plies)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: engineoutput.c:565 engineoutput.c:568 nengineoutput.c:83 nengineoutput.c:91
+msgid "NPS"
+msgstr ""
+
+#: gamelist.c:379
+#, c-format
+msgid "Reading game file (%d)"
+msgstr ""
+
+#: gtk/xboard.c:979 xaw/xboard.c:1074
+#, c-format
+msgid "%s: can't cd to CHESSDIR: "
+msgstr ""
+
+#: gtk/xboard.c:988 xaw/xboard.c:1083
+#, c-format
+msgid "Failed to open file '%s'\n"
+msgstr ""
+
+#: gtk/xboard.c:1003 xaw/xboard.c:1092
+msgid "Recompile with larger BOARD_RANKS or BOARD_FILES to support this size"
+msgstr ""
+
+#: gtk/xboard.c:1022 xaw/xboard.c:1124
+#, c-format
+msgid "%s: bad boardSize syntax %s\n"
+msgstr ""
+
+#: gtk/xboard.c:1063 xaw/xboard.c:1163
+#, c-format
+msgid "%s: unrecognized boardSize name %s\n"
+msgstr ""
+
+#: gtk/xboard.c:1107 xaw/xboard.c:1200
+#, c-format
+msgid "%s: too few colors available; trying monochrome mode\n"
+msgstr ""
+
+#: gtk/xboard.c:1421 xaw/xboard.c:1492
+#, c-format
+msgid "Unable to create font set for %s.\n"
+msgstr ""
+
+#: gtk/xboard.c:1446 xaw/xboard.c:1515
+#, c-format
+msgid "%s: no fonts match pattern %s\n"
+msgstr ""
+
+#: gtk/xboard.c:1914 xaw/xboard.c:2007
+msgid "Can't open temp file"
+msgstr ""
+
+#: gtk/xboard.c:2422
+msgid "Failed to open file"
+msgstr "ფაილის გახსნის შეცდომა"
+
+#: gtk/xoptions.c:1498
+msgid "Browse"
+msgstr "პოვნა"
+
+#: gtk/xoptions.c:1772 xaw/xoptions.c:1337
+msgid "OK"
+msgstr "დიახ"
+
+#: menus.c:136
+msgid "Load game file name?"
+msgstr ""
+
+#: menus.c:183
+msgid "Load position file name?"
+msgstr ""
+
+#: menus.c:189 menus.c:582
+msgid "Save game file name?"
+msgstr ""
+
+#: menus.c:198
+msgid "Save position file name?"
+msgstr ""
+
+#: menus.c:355
+msgid " (with Zippy code)"
+msgstr ""
+
+#: menus.c:360
+#, c-format
+msgid ""
+"%s%s\n"
+"\n"
+"Copyright 1991 Digital Equipment Corporation\n"
+"Enhancements Copyright 1992-2016 Free Software Foundation\n"
+"Enhancements Copyright 2005 Alessandro Scotti\n"
+"\n"
+"%s is free software and carries NO WARRANTY;see the file COPYING for more information.\n"
+"\n"
+"Visit XBoard on the web at: http://www.gnu.org/software/xboard/\n"
+"Check out the newest features at: http://www.gnu.org/software/xboard/whats_new.html\n"
+"\n"
+"Report bugs via email at: <bug-xboard@gnu.org>\n"
+"\n"
+msgstr ""
+
+#: menus.c:371 menus.c:765
+msgid "About XBoard"
+msgstr ""
+
+#: menus.c:593
+msgid "New Game"
+msgstr "ახალი თამაში"
+
+#: menus.c:594
+msgid "New Shuffle Game..."
+msgstr ""
+
+#: menus.c:595
+msgid "New Variant..."
+msgstr ""
+
+#: menus.c:597
+msgid "Load Game"
+msgstr "თამაშის ჩატვირთვა"
+
+#: menus.c:598
+msgid "Load Position"
+msgstr "მდებარეობის ჩატვირთვა"
+
+#: menus.c:599
+msgid "Next Position"
+msgstr ""
+
+#: menus.c:600
+msgid "Prev Position"
+msgstr ""
+
+#: menus.c:602
+msgid "Save Game"
+msgstr "თამაშის შენახვა"
+
+#: menus.c:603
+msgid "Save Position"
+msgstr "მდებარეობის შენახვა"
+
+#: menus.c:604
+msgid "Save Selected Games"
+msgstr ""
+
+#: menus.c:605
+msgid "Save Games as Book"
+msgstr ""
+
+#: menus.c:607
+msgid "Mail Move"
+msgstr ""
+
+#: menus.c:608
+msgid "Reload CMail Message"
+msgstr ""
+
+#: menus.c:610
+msgid "Quit "
+msgstr ""
+
+#: menus.c:615
+msgid "Copy Game"
+msgstr ""
+
+#: menus.c:616
+msgid "Copy Position"
+msgstr ""
+
+#: menus.c:617
+msgid "Copy Game List"
+msgstr ""
+
+#: menus.c:619
+msgid "Paste Game"
+msgstr ""
+
+#: menus.c:620
+msgid "Paste Position"
+msgstr ""
+
+#: menus.c:622 menus.c:665
+msgid "Edit Game"
+msgstr ""
+
+#: menus.c:623 menus.c:666
+msgid "Edit Position"
+msgstr ""
+
+#: menus.c:624
+msgid "Edit Tags"
+msgstr "ჭდეების ჩასწორება"
+
+#: menus.c:625
+msgid "Edit Comment"
+msgstr "კომენტარის ჩასწორება"
+
+#: menus.c:626
+msgid "Edit Book"
+msgstr ""
+
+#: menus.c:628
+msgid "Revert"
+msgstr "დაბრუნება"
+
+#: menus.c:629
+msgid "Annotate"
+msgstr "ანოტაცია"
+
+#: menus.c:630
+msgid "Truncate Game"
+msgstr ""
+
+#: menus.c:632
+msgid "Backward"
+msgstr "უკან"
+
+#: menus.c:633
+msgid "Forward"
+msgstr "წინ"
+
+#: menus.c:634
+msgid "Back to Start"
+msgstr ""
+
+#: menus.c:635
+msgid "Forward to End"
+msgstr ""
+
+#: menus.c:640
+msgid "Flip View"
+msgstr "ხედის გადაბრუნება"
+
+#: menus.c:643
+msgid "Move History"
+msgstr "სვლების ისტორია"
+
+#: menus.c:644
+msgid "Evaluation Graph"
+msgstr ""
+
+#: menus.c:645
+msgid "Game List"
+msgstr ""
+
+#: menus.c:649
+msgid "Comments"
+msgstr "კომენტარები"
+
+#: menus.c:650
+msgid "ICS Input Box"
+msgstr ""
+
+#: menus.c:651
+msgid "ICS/Chat Console"
+msgstr ""
+
+#: menus.c:653
+msgid "Board..."
+msgstr ""
+
+#: menus.c:654
+msgid "Fonts..."
+msgstr "ფონტები..."
+
+#: menus.c:655
+msgid "Game List Tags..."
+msgstr ""
+
+#: menus.c:660
+msgid "Machine White"
+msgstr ""
+
+#: menus.c:661
+msgid "Machine Black"
+msgstr ""
+
+#: menus.c:662
+msgid "Two Machines"
+msgstr ""
+
+#: menus.c:663
+msgid "Analysis Mode"
+msgstr ""
+
+#: menus.c:664
+msgid "Analyze Game"
+msgstr ""
+
+#: menus.c:667
+msgid "Training"
+msgstr "გაკვეთილები"
+
+#: menus.c:668
+msgid "ICS Client"
+msgstr ""
+
+#: menus.c:670
+msgid "Machine Match"
+msgstr ""
+
+#: menus.c:671
+msgid "Pause"
+msgstr "შეჩერება"
+
+#: menus.c:676
+msgid "Accept"
+msgstr "დასტური"
+
+#: menus.c:677
+msgid "Decline"
+msgstr "უარყოფა"
+
+#: menus.c:678
+msgid "Rematch"
+msgstr ""
+
+#: menus.c:680
+msgid "Call Flag"
+msgstr ""
+
+#: menus.c:681
+msgid "Draw"
+msgstr "ხატვა"
+
+#: menus.c:682
+msgid "Adjourn"
+msgstr "თამაშის გადადება"
+
+#: menus.c:683
+msgid "Abort"
+msgstr "შეწყვეტა"
+
+#: menus.c:684
+msgid "Resign"
+msgstr "გადადგომა"
+
+#: menus.c:686
+msgid "Stop Observing"
+msgstr ""
+
+#: menus.c:687
+msgid "Stop Examining"
+msgstr ""
+
+#: menus.c:688
+msgid "Upload to Examine"
+msgstr ""
+
+#: menus.c:690
+msgid "Adjudicate to White"
+msgstr ""
+
+#: menus.c:691
+msgid "Adjudicate to Black"
+msgstr ""
+
+#: menus.c:692
+msgid "Adjudicate Draw"
+msgstr ""
+
+#: menus.c:697
+msgid "Edit Engine List..."
+msgstr ""
+
+#: menus.c:699
+msgid "Load New 1st Engine..."
+msgstr ""
+
+#: menus.c:700
+msgid "Load New 2nd Engine..."
+msgstr ""
+
+#: menus.c:702
+msgid "Engine #1 Settings..."
+msgstr ""
+
+#: menus.c:703
+msgid "Engine #2 Settings..."
+msgstr ""
+
+#: menus.c:704
+msgid "Common Settings..."
+msgstr ""
+
+#: menus.c:706
+msgid "Hint"
+msgstr "მინიშნება"
+
+#: menus.c:707
+msgid "Book"
+msgstr "წიგნი"
+
+#: menus.c:709
+msgid "Move Now"
+msgstr ""
+
+#: menus.c:710
+msgid "Retract Move"
+msgstr ""
+
+#: menus.c:716
+msgid "General..."
+msgstr ""
+
+#: menus.c:718
+msgid "Time Control..."
+msgstr ""
+
+#: menus.c:719
+msgid "Adjudications..."
+msgstr ""
+
+#: menus.c:720
+msgid "ICS..."
+msgstr ""
+
+#: menus.c:721
+msgid "Tournament..."
+msgstr ""
+
+#: menus.c:722
+msgid "Load Game..."
+msgstr ""
+
+#: menus.c:723
+msgid "Save Game..."
+msgstr ""
+
+#: menus.c:724
+msgid "Game List..."
+msgstr ""
+
+#: menus.c:725
+msgid "Sounds..."
+msgstr "~ხმები..."
+
+#: menus.c:728
+msgid "Always Queen"
+msgstr ""
+
+#: menus.c:734
+msgid "Flash Moves"
+msgstr ""
+
+#: menus.c:736
+msgid "Highlight Dragging"
+msgstr ""
+
+#: menus.c:739
+msgid "Highlight With Arrow"
+msgstr ""
+
+#: menus.c:740
+msgid "Move Sound"
+msgstr ""
+
+#: menus.c:742
+msgid "Periodic Updates"
+msgstr ""
+
+#: menus.c:744
+msgid "Popup Exit Message"
+msgstr ""
+
+#: menus.c:746
+msgid "Show Coords"
+msgstr ""
+
+#: menus.c:747
+msgid "Hide Thinking"
+msgstr ""
+
+#: menus.c:751
+msgid "Save Settings Now"
+msgstr ""
+
+#: menus.c:752
+msgid "Save Settings on Exit"
+msgstr ""
+
+#: menus.c:757
+msgid "Info XBoard"
+msgstr ""
+
+#: menus.c:758
+msgid "Man XBoard"
+msgstr ""
+
+#: menus.c:760
+msgid "XBoard Home Page"
+msgstr ""
+
+#: menus.c:761
+msgid "On-line User Guide"
+msgstr ""
+
+#: menus.c:762
+msgid "Development News"
+msgstr ""
+
+#: menus.c:763
+msgid "e-Mail Bug Report"
+msgstr ""
+
+#: menus.c:802
+msgid "File"
+msgstr "ფაილი"
+
+#: menus.c:803
+msgid "Edit"
+msgstr "ჩასწორება"
+
+#: menus.c:804
+msgid "View"
+msgstr "ხედი"
+
+#: menus.c:805
+msgid "Mode"
+msgstr "რეჟიმი"
+
+#: menus.c:806
+msgid "Action"
+msgstr "ქმედება"
+
+#: menus.c:807
+msgid "Engine"
+msgstr "ძრავა"
+
+#: menus.c:808
+msgid "Options"
+msgstr "მორგება"
+
+#: menus.c:809
+msgid "Help"
+msgstr "დახმარება"
+
+#: nengineoutput.c:79 nengineoutput.c:87
+msgid "engine name"
+msgstr ""
+
+#. TRANSLATORS: noun, as in "the move Nf3"
+#: nengineoutput.c:82 nengineoutput.c:90
+msgid "move"
+msgstr "გადატანა"
+
+#: nengineoutput.c:156
+msgid "Engine output"
+msgstr ""
+
+#: nengineoutput.c:160
+msgid ""
+"Mismatch of STRIDE in nengineoutput.c\n"
+"Change and recompile!"
+msgstr ""
+
+#: nevalgraph.c:69
+msgid "Evaluation graph"
+msgstr ""
+
+#: nevalgraph.c:69
+msgid "Blunder graph"
+msgstr ""
+
+#: nevalgraph.c:107
+msgid "Blunder"
+msgstr ""
+
+#: nevalgraph.c:107
+msgid "Eval"
+msgstr ""
+
+#: ngamelist.c:87
+msgid "find position"
+msgstr ""
+
+#: ngamelist.c:88
+msgid "narrow"
+msgstr ""
+
+#: ngamelist.c:89
+msgid "thresholds"
+msgstr ""
+
+#: ngamelist.c:90
+msgid "tags"
+msgstr "ჭდეები"
+
+#: ngamelist.c:91
+msgid "next"
+msgstr "შემდეგი"
+
+#: ngamelist.c:92
+msgid "close"
+msgstr "დახურვა"
+
+#: ngamelist.c:116
+msgid "No game selected"
+msgstr ""
+
+#: ngamelist.c:122
+msgid "Can't go forward any further"
+msgstr ""
+
+#: ngamelist.c:192
+#, c-format
+msgid "Scanning through games (%d)"
+msgstr ""
+
+#: ngamelist.c:211
+msgid "previous page"
+msgstr ""
+
+#: ngamelist.c:214
+msgid "next page"
+msgstr ""
+
+#: ngamelist.c:217
+msgid "no games matched your request"
+msgstr ""
+
+#: ngamelist.c:219
+#, c-format
+msgid "%s - %d/%d games (%d-%d-%d)"
+msgstr ""
+
+#: ngamelist.c:284
+msgid "There is no game list"
+msgstr ""
+
+#: nhistory.c:109
+msgid "Move list"
+msgstr ""
+
+#: usystem.c:223
+#, c-format
+msgid "%s: unrecognized color %s\n"
+msgstr ""
+
+#: usystem.c:231
+#, c-format
+msgid "%s: can't parse foreground color in '%s'\n"
+msgstr ""
+
+#: usystem.c:260
+#, c-format
+msgid "%s: can't parse color names; disabling colorization\n"
+msgstr ""
+
+#: usystem.c:362
+#, c-format
+msgid "ERROR: Unknown user %s (in path %s)\n"
+msgstr ""
+
+#: usystem.c:564
+msgid "Socket support is not configured in"
+msgstr ""
+
+#: usystem.c:653
+msgid "internal rcmd not implemented for Unix"
+msgstr ""
+
+#: xaw/xboard.c:1206
+#, c-format
+msgid "white pixel = 0x%lx, black pixel = 0x%lx\n"
+msgstr ""
+
+#: xaw/xoptions.c:378 xaw/xoptions.c:1082
+msgid "browse"
+msgstr "არჩევა"
+
+#: xaw/xoptions.c:444 xaw/xoptions.c:445
+msgid "Ctrl"
+msgstr "Ctrl"
+
+#: xaw/xoptions.c:450 xaw/xoptions.c:451
+msgid "Alt"
+msgstr "Alt"
+
+#: xaw/xoptions.c:456 xaw/xoptions.c:457
+msgid "Shift"
+msgstr "Shift"
