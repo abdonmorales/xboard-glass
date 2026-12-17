@@ -843,7 +843,10 @@ int main(int argc, char ** argv) {
 
         programName = "XBoard";
         /* AppKit must not take option values on the command line for files to open. */
-        [NSUserDefaults.standardUserDefaults registerDefaults:@{@"NSTreatUnknownArgumentsAsOpen" : @"NO"}];
+        [NSUserDefaults.standardUserDefaults registerDefaults:@{@"NSTreatUnknownArgumentsAsOpen" : @"NO",
+            /* The windows are rebuilt by XBoard, so there is nothing for AppKit to
+               restore, and no reason to ask after an unexpected quit. */
+            @"ApplePersistenceIgnoreState" : @YES}];
         [NSApplication sharedApplication];
         app = [[XBApp alloc] init];
         NSApp.delegate = app;
