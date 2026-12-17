@@ -3,6 +3,7 @@
 <plist version="1.0">
 <dict>
   <key>CFBundleExecutable</key><string>XBoardGlass</string>
+  <key>CFBundleIconFile</key><string>XBoard.icns</string>
   <key>CFBundleIdentifier</key><string>org.gnu.xboard.glass</string>
   <key>CFBundleName</key><string>XBoard Glass</string>
   <key>CFBundlePackageType</key><string>APPL</string>
