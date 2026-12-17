@@ -6,10 +6,21 @@
   <key>CFBundleIdentifier</key><string>org.gnu.xboard.glass</string>
   <key>CFBundleName</key><string>XBoard Glass</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>0.1</string>
-  <key>CFBundleVersion</key><string>1</string>
+  <key>CFBundleShortVersionString</key><string>0.2</string>
+  <key>CFBundleVersion</key><string>2</string>
   <key>LSMinimumSystemVersion</key><string>26.0</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSHumanReadableCopyright</key><string>GPL-3.0-or-later. Part of GNU XBoard.</string>
+  <key>NSPrincipalClass</key><string>NSApplication</string>
+  <key>CFBundleHelpBookFolder</key><string>XBoardGlass.help</string>
+  <key>CFBundleHelpBookName</key><string>org.gnu.xboard.glass.help</string>
+  <key>CFBundleDocumentTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleTypeName</key><string>Chess game or position</string>
+      <key>CFBundleTypeRole</key><string>Viewer</string>
+      <key>CFBundleTypeExtensions</key><array><string>pgn</string><string>fen</string><string>epd</string></array>
+    </dict>
+  </array>
 </dict>
 </plist>

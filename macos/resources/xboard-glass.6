@@ -1,0 +1,120 @@
+.Dd December 17, 2026
+.Dt XBOARD-GLASS 6
+.Os macOS
+.Sh NAME
+.Nm xboard-glass
+.Nd GNU XBoard with a native macOS interface
+.Sh SYNOPSIS
+.Nm "open -a 'XBoard Glass' --args"
+.Op Ar options
+.Nm "XBoard Glass.app/Contents/MacOS/XBoardGlass"
+.Op Ar options
+.Sh DESCRIPTION
+XBoard Glass is GNU XBoard built with a Cocoa front end that follows the macOS
+Liquid Glass design.
+It plays against chess engines, plays on Internet Chess Servers, runs engine
+matches and tournaments, and reads and writes PGN and FEN files.
+The engine, server and variant code is XBoard's own, so it accepts the options
+of
+.Xr xboard 6 .
+The most useful ones are listed here.
+.Sh OPTIONS
+Options take one leading dash.
+Boolean options take
+.Cm true
+or
+.Cm false ,
+or use
+.Fl x
+and
+.Fl xx
+forms.
+.Ss Engines
+.Bl -tag -width Ds
+.It Fl fcp Ar command , Fl scp Ar command
+First and second chess engine.
+.It Fl fUCI , Fl sUCI
+The engine speaks UCI and is run through
+.Nm polyglot .
+.It Fl ncp
+No chess engine; the board is passive.
+.It Fl polyglotBook Ar file , Fl usePolyglotBook Cm true
+Use a Polyglot opening book.
+.El
+.Ss Games
+.Bl -tag -width Ds
+.It Fl variant Ar name
+Start a variant, for example
+.Cm fischerandom , crazyhouse , shogi
+or
+.Cm xiangqi .
+.It Fl tc Ar minutes , Fl inc Ar seconds , Fl mps Ar moves
+Time control.
+.It Fl lgf Ar file
+Load a game file.
+.It Fl lpf Ar file
+Load a position file.
+.It Fl sgf Ar file
+Save games to a file.
+.El
+.Ss Matches and tournaments
+.Bl -tag -width Ds
+.It Fl mg Ar games
+Play a match of this many games.
+.It Fl tf Ar file
+Tournament file.
+.It Fl tourneyType Ar n , Fl tourneyCycles Ar n
+0 for round-robin, 1 for a gauntlet; number of cycles.
+.El
+.Ss Chess servers
+.Bl -tag -width Ds
+.It Fl ics
+Connect to an Internet Chess Server.
+.It Fl icshost Ar host , Fl icsport Ar port
+Server and port, for example
+.Cm freechess.org
+and
+.Cm 5000 .
+The connection is not encrypted.
+.El
+.Ss Appearance and debugging
+.Bl -tag -width Ds
+.It Fl size Ar name
+Initial board size, from
+.Cm Tiny
+to
+.Cm Titanic .
+.It Fl debug
+Write
+.Pa xboard.debug .
+.El
+.Sh ENVIRONMENT
+.Bl -tag -width Ds
+.It Ev CHESSDIR
+Directory for relative file names.
+.El
+.Sh FILES
+.Bl -tag -width Ds
+.It Pa ~/Library/Application Support/XBoard Glass/xboardrc
+Saved settings.
+.It Pa XBoard Glass.app/Contents/Resources/etc/xboard.conf
+Default settings.
+.El
+.Sh EXAMPLES
+Play Stockfish at five minutes with a two second increment:
+.Dl open -a 'XBoard Glass' --args -tc 5 -inc 2
+.Pp
+Connect to the Free Internet Chess Server:
+.Dl open -n -a 'XBoard Glass' --args -ics -icshost freechess.org -icsport 5000
+.Sh SEE ALSO
+.Xr polyglot 6 ,
+.Xr xboard 6
+.Sh AUTHORS
+XBoard is written by its many contributors; see
+.Pa COPYRIGHT
+and
+.Pa AUTHORS
+in the source.
+.Sh BUGS
+Report XBoard bugs to
+.Aq Mt bug-xboard@gnu.org .
