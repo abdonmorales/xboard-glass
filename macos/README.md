@@ -7,6 +7,7 @@ chess server, variant, tournament and book code is XBoard's own C code, and
 
     brew install cairo librsvg pango pkg-config
     brew install polyglot stockfish   # optional: a UCI engine and its adapter
+    brew install fairymax             # optional: engine for more variants
     ./build.sh
     open "build/XBoard Glass.app"
 

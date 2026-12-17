@@ -384,9 +384,17 @@ void gtk_widget_queue_draw_area(GtkWidget * widget, int x, int y, int w, int h) 
 
 static void AnnounceMove(void) {
     static int announced;
-    if (currentMove == announced || !NSWorkspace.sharedWorkspace.voiceOverEnabled) return;
+    if (currentMove == announced) return;
+    BOOL forward = currentMove > announced;
     announced = currentMove;
-    if (currentMove <= 0 || !parseList[currentMove - 1][0]) return;
+    if (!NSWorkspace.sharedWorkspace.voiceOverEnabled) return;
+    /* The squares' names have changed. */
+    if (mainOptions[W_BOARD].handle) {
+        NSAccessibilityPostNotification(Widget(&mainOptions[W_BOARD]), NSAccessibilityLayoutChangedNotification);
+    }
+    /* Speak only a move just played: not a step back, and not the start of a
+       game, where the previous entry may be left from another one. */
+    if (!forward || currentMove <= backwardMostMove || !parseList[currentMove - 1][0]) return;
     NSString * text = [NSString stringWithFormat:@"%@ %@", currentMove % 2 ? @"White" : @"Black",
                        XBString(parseList[currentMove - 1])];
     NSAccessibilityPostNotificationWithUserInfo(NSApp.mainWindow ?: XBWindows[BoardWindow],
@@ -536,6 +544,13 @@ static void Browse_(Option * opt);
 - (BOOL)windowShouldClose:(NSWindow *)window {
     Cancel(self.dialog);
     return NO;
+}
+/* Square frames are in screen coordinates. */
+- (void)windowDidMove:(NSNotification *)n {
+    if (self.dialog != BoardWindow || !NSWorkspace.sharedWorkspace.voiceOverEnabled) return;
+    if (mainOptions[W_BOARD].handle) {
+        NSAccessibilityPostNotification(Widget(&mainOptions[W_BOARD]), NSAccessibilityLayoutChangedNotification);
+    }
 }
 - (void)windowDidResize:(NSNotification *)n {
     if (self.dialog != BoardWindow) return;
