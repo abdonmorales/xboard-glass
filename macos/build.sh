@@ -45,7 +45,7 @@ for f in cocoa/*.c; do compile $f $obj/x_$(basename $f .c).o -std=gnu17 -Wall -W
 for f in cocoa/*.m; do compile $f $obj/x_$(basename $f .m).o -fobjc-arc -std=gnu17 -Wall -Wno-unused; done
 
 xcrun clang -o $build/XBoardGlass $obj/*.o $(pkg-config --libs $pkgs) \
-  -framework Cocoa -framework UniformTypeIdentifiers -lm
+  -framework Cocoa -framework QuartzCore -framework UniformTypeIdentifiers -lm
 
 rm -rf "$app"
 res="$app/Contents/Resources"

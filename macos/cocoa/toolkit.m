@@ -75,7 +75,8 @@ NSWindow * XBFrontWindow(void) {
     } else {
         NSUInteger i = [self characterIndexForInsertionAtPoint:p];
         index = (int)strlen([all substringToIndex:MIN(i, all.length)].UTF8String);
-        if ((size_t)index == strlen(value)) return NO;
+        /* Releases and motion past the end still end a preview. */
+        if (button > 0 && (size_t)index == strlen(value)) return NO;
     }
     return ((MemoCallback *)(void *)memo->choice)(memo, button, p.x, p.y, (char *)value, index) != 0;
 }
@@ -86,6 +87,9 @@ NSWindow * XBFrontWindow(void) {
 }
 - (void)rightMouseDown:(NSEvent *)event {
     if (![self report:event button:3]) [super rightMouseDown:event];
+}
+- (void)rightMouseDragged:(NSEvent *)event {
+    if (![self report:event button:0]) [super rightMouseDragged:event];
 }
 - (void)rightMouseUp:(NSEvent *)event {
     if (![self report:event button:-3]) [super rightMouseUp:event];
@@ -259,6 +263,14 @@ NSWindow * XBFrontWindow(void) {
 /* Typing on the board opens the move type-in box, as in XBoard. */
 - (void)keyDown:(NSEvent *)e {
     NSString * s = e.characters;
+    if (self.isBoard && s.length == 1 && !self.window.attachedSheet) {
+        unichar c = [s characterAtIndex:0];
+        if (c == NSHomeFunctionKey || c == NSEndFunctionKey) {
+            MenuItem * item = MenuNameToItem(c == NSHomeFunctionKey ? "Edit.Revert" : "Edit.TruncateGame");
+            if (item && item->proc) item->proc();
+            return;
+        }
+    }
     if (self.isBoard && s.length == 1 && !(e.modifierFlags & (NSEventModifierFlagCommand | NSEventModifierFlagControl))) {
         unichar c = [s characterAtIndex:0];
         if (c > 32 && c < 127) {
@@ -640,7 +652,10 @@ void AppendColorized(Option * opt, char * s, int count) {
     }
     NSString * text = count >= 0 ? [[NSString alloc] initWithBytes:s length:strnlen(s, count)
                                                           encoding:NSUTF8StringEncoding] : XBString(s);
-    InsertText(t, text ?: XBString(s), t.string.length, a);
+    if (!text) { /* a Latin-1 server */
+        text = [[NSString alloc] initWithBytes:s length:strnlen(s, count) encoding:NSISOLatin1StringEncoding];
+    }
+    InsertText(t, text ?: @"", t.string.length, a);
     [t scrollRangeToVisible:NSMakeRange(t.string.length, 0)];
 }
 
@@ -720,13 +735,20 @@ int PopDown(DialogClass n) {
     Hide(XBWindows[n]);
     shellUp[n]--;
     if (n == 0 || n >= PromoDlg) { /* transient: rebuilt next time */
+        /* This may run inside the window's own button action. */
+        NSWindow * window = XBWindows[n];
+        XBController * controller = controllers[n];
         XBWindows[n] = nil;
         shells[n] = NULL;
         controllers[n] = nil;
         /* Its widgets may be read until the next event. */
         NSMutableArray * old = retained[n];
         retained[n] = nil;
-        dispatch_async(dispatch_get_main_queue(), ^{ (void)old.count; });
+        dispatch_async(dispatch_get_main_queue(), ^{
+            (void)old.count;
+            (void)window.title;
+            (void)controller.dialog;
+        });
     }
     if (marked[n]) {
         MarkMenuItem(marked[n], FALSE);
@@ -879,8 +901,11 @@ int GenericPopUp(Option * option, char * title, DialogClass dlgNr, DialogClass p
     currentOption = option;
     parents[dlgNr] = parent;
     if (XBWindows[dlgNr]) { /* a transient dialog is being replaced */
-        Hide(XBWindows[dlgNr]);
+        NSWindow * old = XBWindows[dlgNr];
+        Hide(old);
         XBWindows[dlgNr] = nil;
+        if (shellUp[dlgNr]) shellUp[dlgNr]--;
+        dispatch_async(dispatch_get_main_queue(), ^{ (void)old.title; });
     }
     XBController * controller = [[XBController alloc] init];
     controller.dialog = dlgNr;
@@ -889,7 +914,8 @@ int GenericPopUp(Option * option, char * title, DialogClass dlgNr, DialogClass p
 
     if (dlgNr == BoardWindow) return BoardWindowPopUp(option);
 
-    BOOL engineDialog = currentCps != NULL && dlgNr != BrowserDlg;
+    /* Only the engine's own option list: a message box may open while it is up. */
+    BOOL engineDialog = currentCps != NULL && option == currentCps->option;
     int height = 999;
     if (engineDialog) { /* engine settings: split into columns */
         int n = currentCps->nrOptions, width = n / 20 + 1;

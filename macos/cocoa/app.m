@@ -3,6 +3,7 @@
  * the Cocoa front end of XBoard.  The initialization order follows
  * gtk/xboard.c.
  */
+#import <QuartzCore/QuartzCore.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #import "XBCocoa.h"
 
@@ -36,6 +37,11 @@ static NSString * KeyFor(const char * accel, NSEventModifierFlags * flags) {
         *flags |= NSEventModifierFlagCommand;
         /* Leave Cut, Copy, Paste and Select All to text editing. */
         if (s.length == 1 && [@"vcxa" containsString:s.lowercaseString]) *flags |= NSEventModifierFlagOption;
+        /* Command-W and Command-M close and minimize windows on the Mac. */
+        if (s.length == 1 && [@"wbm" containsString:s.lowercaseString]) *flags |= NSEventModifierFlagControl;
+    } else if (*flags & NSEventModifierFlagOption) {
+        /* Option alone types characters and moves through text. */
+        *flags |= NSEventModifierFlagCommand;
     }
     NSDictionary * names = @{@"Page_Down" : @(NSPageDownFunctionKey), @"Page_Up" : @(NSPageUpFunctionKey),
         @"Home" : @(NSHomeFunctionKey), @"End" : @(NSEndFunctionKey), @"Left" : @(NSLeftArrowFunctionKey),
@@ -49,7 +55,15 @@ static NSString * KeyFor(const char * accel, NSEventModifierFlags * flags) {
 
 static Option * menuOptions;
 
+/* A sheet is XBoard's modal dialog; GTK grabs input for these. */
+static BOOL Blocked(void) {
+    if (!XBWindows[BoardWindow].attachedSheet) return NO;
+    NSBeep();
+    return YES;
+}
+
 static void Run(const char * name) {
+    if (Blocked()) return;
     MenuItem * item = MenuNameToItem((char *)name);
     if (item && item->proc) item->proc();
 }
@@ -95,9 +109,12 @@ void XBBuildMainMenu(Option * options) {
             if ([title isEqualToString:@"Quit "]) { items[i].handle = NULL; continue; }
             NSEventModifierFlags flags;
             NSString * key = KeyFor(items[i].accel, &flags);
-            /* A bare letter or Home would steal typing from text fields. */
-            if (key.length && !(flags & (NSEventModifierFlagCommand | NSEventModifierFlagOption))
-                && [key characterAtIndex:0] < NSF1FunctionKey && !(flags & NSEventModifierFlagShift)) key = @"";
+            /* Without Command only function keys are safe: anything else, Home and
+               End included, would be taken from text fields. */
+            if (key.length && !(flags & NSEventModifierFlagCommand)) {
+                unichar c = [key characterAtIndex:0];
+                if (c < NSF1FunctionKey || c > NSF35FunctionKey) key = @"";
+            }
             NSMenuItem * item = [menu addItemWithTitle:title action:@selector(menu:) keyEquivalent:key];
             item.keyEquivalentModifierMask = flags;
             item.target = app;
@@ -127,6 +144,14 @@ void XBBuildMainMenu(Option * options) {
         [keep addObject:top];
         if (help) NSApp.helpMenu = menu;
     }
+    NSMenu * windows = [[NSMenu alloc] initWithTitle:@"Window"];
+    Add(windows, @"Minimize", @selector(performMiniaturize:), @"m");
+    Add(windows, @"Zoom", @selector(performZoom:), @"");
+    Add(windows, @"Close Window", @selector(performClose:), @"w");
+    [bar insertItem:[[NSMenuItem alloc] initWithTitle:@"Window" action:nil keyEquivalent:@""]
+            atIndex:bar.numberOfItems - 1];
+    [bar itemAtIndex:bar.numberOfItems - 2].submenu = windows;
+    NSApp.windowsMenu = windows;
     NSApp.mainMenu = bar;
 }
 
@@ -219,6 +244,7 @@ static void OpenFile(NSString * path) {
 }
 - (void)toolbarAction:(NSToolbarItem *)item {
     NSString * identifier = item.itemIdentifier;
+    if (Blocked()) return;
     if ([identifier isEqualToString:@"start"]) ToStartEvent();
     else if ([identifier isEqualToString:@"end"]) ToEndEvent();
     else {
@@ -229,6 +255,7 @@ static void OpenFile(NSString * path) {
 }
 
 - (void)menu:(NSMenuItem *)item {
+    if (Blocked()) return;
     int n = (int)(item.tag >> 16);
     values[n] = item.tag & 0xffff;
     ((ButtonCallback *)menuOptions[n].target)(n);
@@ -239,6 +266,7 @@ static void OpenFile(NSString * path) {
 
 /* XBoard chooses server mode at startup, so a connection opens a new instance. */
 - (void)connect:(id)sender {
+    if (Blocked()) return;
     NSAlert * alert = [[NSAlert alloc] init];
     alert.messageText = @"Connect to Chess Server";
     alert.informativeText = @"The connection is not encrypted, so use a password you use nowhere else.";
@@ -351,7 +379,7 @@ void DisplayTimerLabel(Option * opt, char * color, long timer, int highlight) {
 
 void SetClockIcon(int color) {}
 void DrawWidgetIcon(Option * opt, int icon) {
-    static NSString * const names[] = {nil, @"circle", @"circle.fill", @"questionmark.circle", @"minus",
+    static NSString * const names[] = {nil, @"circle.fill", @"circle", @"questionmark.circle", @"circle.dotted",
                                        @"hourglass", @"brain", @"magnifyingglass"};
     if (icon <= 0 || icon > 7 || !opt->handle) return;
     ((__bridge NSImageView *)opt->handle).image =
@@ -437,10 +465,12 @@ static DelayedEventCallback delayedCallback;
 void ScheduleDelayedEvent(DelayedEventCallback cb, long millisec) {
     if (delayedTimer && delayedCallback == cb) [delayedTimer invalidate];
     delayedCallback = cb;
-    delayedTimer = Schedule(millisec, ^{
-        delayedTimer = nil;
+    __block __weak NSTimer * mine;
+    NSTimer * timer = Schedule(millisec, ^{
+        if (delayedTimer == mine) delayedTimer = nil;
         cb();
     });
+    mine = delayedTimer = timer;
 }
 DelayedEventCallback GetDelayedEvent(void) { return delayedTimer ? delayedCallback : NULL; }
 void CancelDelayedEvent(void) {
@@ -485,6 +515,8 @@ void StartClockTimer(long millisec) {
 }
 
 void FrameDelay(int time) {
+    [boardView displayIfNeeded]; /* show the frame before waiting */
+    [CATransaction flush];
     if (time > 0) usleep(time * 1000);
 }
 
@@ -828,6 +860,15 @@ int main(int argc, char ** argv) {
             args[count++] = argv[i];
         }
         XBParseArguments(count, args);
+
+        if (appData.debugMode && appData.nameOfDebugFile && strcmp(appData.nameOfDebugFile, "stderr")) {
+            if ((debugFP = fopen(appData.nameOfDebugFile, "w")) == NULL) {
+                fprintf(stderr, "Failed to open file '%s'\n", appData.nameOfDebugFile);
+                debugFP = stderr;
+            } else {
+                setbuf(debugFP, NULL);
+            }
+        }
 
         int n = (int)strlen(NSTemporaryDirectory().fileSystemRepresentation) + 40;
         gameCopyFilename = malloc(n);
