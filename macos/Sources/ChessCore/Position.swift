@@ -77,7 +77,9 @@ public struct Position: Sendable, Hashable {
         for (i, rank) in ranks.enumerated() {
             var file = 0
             for ch in rank {
-                if let n = ch.wholeNumberValue {
+                // ASCII digits only: other Unicode numerals can be huge.
+                if let n = ch.wholeNumberValue, ch.isASCII {
+                    guard (1...8).contains(n), file + n <= 8 else { return nil }
                     file += n
                 } else {
                     guard file < 8, let kind = PieceKind(rawValue: Character(ch.lowercased())) else { return nil }

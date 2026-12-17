@@ -1,7 +1,7 @@
 # XBoard Glass
 
 A native macOS front end for XBoard, written in SwiftUI and following Apple's
-Liquid Glass guidance. It drives any UCI engine (Stockfish by default) and uses
+Liquid Glass guidance. It drives a UCI engine (Stockfish by default) and uses
 XBoard's piece artwork from `../svg`.
 
 Requires macOS 26 or later and Xcode 26 or later.

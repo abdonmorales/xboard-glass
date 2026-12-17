@@ -6,7 +6,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Needed when started with `swift run` rather than from the bundle.
         NSApp.setActivationPolicy(.regular)
     }
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+    var model: GameModel?
+    // With unsaved moves, closing the window keeps the app and the game; the Dock reopens it.
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        !(model?.hasUnsavedMoves ?? false)
+    }
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        model?.confirmDiscard() ?? true ? .terminateNow : .terminateCancel
+    }
 }
 
 @main
@@ -17,6 +24,7 @@ struct XBoardGlassApp: App {
     var body: some Scene {
         Window("XBoard", id: "main") {
             ContentView(model: model)
+                .onAppear { delegate.model = model }
         }
         .defaultSize(width: 1000, height: 760)
         .commands { GameCommands(model: model) }
@@ -48,19 +56,19 @@ struct GameCommands: Commands {
         }
         CommandGroup(before: .sidebar) {
             Toggle("Show Inspector", isOn: $model.showInspector).keyboardShortcut("i", modifiers: [.command, .option])
-            Button("Flip Board") { model.flipped.toggle() }.keyboardShortcut("f")
+            Button("Flip Board") { model.flipped.toggle() }.keyboardShortcut("f", modifiers: [.command, .option])
             Divider()
         }
         CommandMenu("Game") {
-            Toggle("Analyze", isOn: $model.analyzing).keyboardShortcut("e")
+            Toggle("Analyze", isOn: $model.analyzing).keyboardShortcut("a", modifiers: [.command, .shift])
             Divider()
-            Button("First Move") { model.show(ply: 0) }.keyboardShortcut(.upArrow, modifiers: [])
+            Button("First Move") { model.show(ply: 0) }.keyboardShortcut(.upArrow)
                 .disabled(model.viewPly == 0)
-            Button("Previous Move") { model.show(ply: model.viewPly - 1) }.keyboardShortcut(.leftArrow, modifiers: [])
+            Button("Previous Move") { model.show(ply: model.viewPly - 1) }.keyboardShortcut(.leftArrow)
                 .disabled(model.viewPly == 0)
-            Button("Next Move") { model.show(ply: model.viewPly + 1) }.keyboardShortcut(.rightArrow, modifiers: [])
+            Button("Next Move") { model.show(ply: model.viewPly + 1) }.keyboardShortcut(.rightArrow)
                 .disabled(model.atEnd)
-            Button("Last Move") { model.show(ply: model.game.plyCount) }.keyboardShortcut(.downArrow, modifiers: [])
+            Button("Last Move") { model.show(ply: model.game.plyCount) }.keyboardShortcut(.downArrow)
                 .disabled(model.atEnd)
             Divider()
             Button("Resign") { model.resign() }.disabled(model.result != nil || model.game.plyCount == 0)

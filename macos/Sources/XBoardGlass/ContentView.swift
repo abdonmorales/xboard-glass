@@ -23,9 +23,12 @@ struct ContentView: View {
         .navigationSubtitle(status)
         .toolbar { toolbar }
         .sheet(isPresented: $model.showNewGame) { NewGameSheet(model: model) }
-        .alert("XBoard", isPresented: Binding(get: { model.errorMessage != nil },
+        .alert("Couldn’t Complete That", isPresented: Binding(get: { model.errorMessage != nil },
                                               set: { if !$0 { model.errorMessage = nil } })) {
-            Button("OK") {}
+            if model.engineFailed && !model.enginePath.isEmpty {
+                Button("Restart Engine") { model.startEngine() }
+            }
+            Button("OK", role: .cancel) {}
         } message: {
             Text(model.errorMessage ?? "")
         }
@@ -43,7 +46,7 @@ struct ContentView: View {
         return model.position.turn == .white ? "White to move" : "Black to move"
     }
 
-    /// Transient choices float over the board on Liquid Glass.
+    /// Transient choices that float over the board.
     @ViewBuilder
     private var overlays: some View {
         if model.pendingPromotion != nil {
@@ -61,28 +64,30 @@ struct ContentView: View {
                 .padding(.top, 8)
             }
             .padding(24)
-            .glassEffect(.regular, in: .rect(cornerRadius: 24))
+            // A standard material, so the glass buttons are not stacked on glass.
+            .background(.regularMaterial, in: .rect(cornerRadius: 24))
         }
     }
 
     // Toolbar items are grouped by function; the system supplies their glass.
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .navigation) {
+        ToolbarItem(placement: .primaryAction) {
             Button("New Game", systemImage: "plus") { model.showNewGame = true }
                 .help("New Game (⌘N)")
         }
+        ToolbarSpacer(.fixed, placement: .primaryAction)
         ToolbarItemGroup(placement: .primaryAction) {
             Button("Take Back", systemImage: "arrow.uturn.backward") { model.takeBack() }
                 .disabled(model.game.plyCount == 0)
                 .help("Take Back (⌘Z)")
             Button("Flip Board", systemImage: "arrow.up.arrow.down") { model.flipped.toggle() }
-                .help("Flip Board (⌘F)")
+                .help("Flip Board (⌥⌘F)")
         }
         ToolbarSpacer(.fixed, placement: .primaryAction)
         ToolbarItem(placement: .primaryAction) {
             Toggle("Analyze", systemImage: "waveform.path.ecg", isOn: $model.analyzing)
-                .help("Analyze with the engine (⌘E)")
+                .help("Analyze with the engine (⇧⌘A)")
         }
         ToolbarSpacer(.fixed, placement: .primaryAction)
         ToolbarItem(placement: .primaryAction) {
@@ -167,13 +172,19 @@ struct PromotionPicker: View {
                                 .resizable().frame(width: 52, height: 52)
                                 .padding(8)
                         }
-                        .buttonStyle(.plain)
-                        .glassEffect(.regular.interactive(), in: .circle)
+                        .buttonStyle(.glass)
+                        .buttonBorderShape(.circle)
                         .accessibilityLabel("Promote to \(PieceArt.name(kind))")
                     }
                 }
             }
         }
-        .onExitCommand { model.pendingPromotion = nil }
+        .background {
+            // Escape cancels.
+            Button("Cancel") { model.pendingPromotion = nil }
+                .keyboardShortcut(.cancelAction)
+                .opacity(0)
+                .accessibilityHidden(true)
+        }
     }
 }

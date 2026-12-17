@@ -58,12 +58,20 @@ final class GameModel {
     var selection: Int?
     var pendingPromotion: (from: Int, to: Int)?
     var flipped = false
-    var analyzing = false { didSet { if analyzing != oldValue { refreshEngine() } } }
+    var analyzing = false {
+        didSet {
+            guard analyzing != oldValue else { return }
+            if analyzing && !engine.isAvailable { startEngine() } else { refreshEngine() }
+        }
+    }
     var showNewGame = false
     var showInspector = true
     var errorMessage: String?
     var resultDismissed = false
     var hasUnsavedMoves = false
+    private(set) var engineFailed = false
+    /// The position the engine is choosing its move in, if it is.
+    @ObservationIgnored private var thinkingFEN: String?
 
     @ObservationIgnored private let engine = UCIEngine()
     @ObservationIgnored private var searchToken = 0
@@ -71,9 +79,8 @@ final class GameModel {
     @ObservationIgnored private var clock: Task<Void, Never>?
     @ObservationIgnored private var lastTick = ContinuousClock.now
 
-    var enginePath: String {
-        didSet { UserDefaults.standard.set(enginePath, forKey: "enginePath") }
-    }
+    /// Saved only once the engine has answered, so a bad choice is not reused.
+    var enginePath: String
 
     var position: Position { game.positions[viewPly] }
     var atEnd: Bool { viewPly == game.plyCount }
@@ -100,7 +107,10 @@ final class GameModel {
             errorMessage = "No chess engine found. Install Stockfish (brew install stockfish) or choose one in Settings."
             return
         }
+        engineFailed = false
+        thinkingFEN = nil
         engine.launch(path: enginePath)
+        if !engineFailed { startClock() }
         refreshEngine()
     }
 
@@ -140,27 +150,46 @@ final class GameModel {
     }
 
     func promote(to kind: PieceKind) {
-        guard let p = pendingPromotion else { return }
+        guard let p = pendingPromotion, canMove(from: p.from) else { return }
         pendingPromotion = nil
         play(Move(from: p.from, to: p.to, promotion: kind))
     }
 
+    /// A move made by hand on the position shown.
     private func play(_ move: Move) {
-        // Moving from an earlier position replaces the rest of the game, as in XBoard.
         if !atEnd {
+            // Replaying the next move of the game just steps forward.
+            if move == game.moves[viewPly] {
+                show(ply: viewPly + 1)
+                return
+            }
+            guard confirm("Replace the later moves?",
+                          "The moves after this position will be removed from the game.",
+                          action: "Replace") else { return }
+            tick()
+            let wasOver = result != nil
             game.truncate(to: viewPly)
             result = nil
             tags["Result"] = nil
+            if wasOver { startClock() }
         }
+        commit(move)
+    }
+
+    /// Adds a move to the end of the game, for whoever is to move there.
+    private func commit(_ move: Move) {
+        // Charge the mover first; their flag may already have fallen.
+        tick()
+        guard result == nil else { return }
+        let following = atEnd
         let mover = game.last.turn
         guard game.append(move) else { return }
-        viewPly = game.plyCount
+        result = nil
+        tags["Result"] = nil
+        if following { viewPly = game.plyCount }
         hasUnsavedMoves = true
-        if remaining[mover] != nil {
-            tick()
-            if result == nil { remaining[mover]! += setup.timeControl.increment }
-        }
-        if result == nil, let forced = game.forcedResult { finish(forced) }
+        if remaining[mover] != nil { remaining[mover]! += setup.timeControl.increment }
+        if let forced = game.forcedResult { finish(forced) }
         refreshEngine()
     }
 
@@ -177,6 +206,7 @@ final class GameModel {
 
     func takeBack() {
         guard game.plyCount > 0 else { return }
+        tick()
         var ply = game.plyCount - 1
         // Against the computer, return to the last position where it was your move.
         if setup.opponent == .engine && ply > 0 && game.positions[ply].turn != setup.humanColor { ply -= 1 }
@@ -208,7 +238,9 @@ final class GameModel {
 
     private func reset(to newGame: Game) {
         engine.stop()
-        clock?.cancel()
+        engine.newGame()
+        thinkingFEN = nil
+        stopClock()
         remaining = [:]
         game = newGame
         viewPly = newGame.plyCount
@@ -231,14 +263,21 @@ final class GameModel {
     private func finish(_ outcome: GameResult) {
         result = outcome
         resultDismissed = false
-        clock?.cancel()
+        pendingPromotion = nil
+        stopClock()
         tags["Result"] = outcome.pgn
+        if game.plyCount > 0 { hasUnsavedMoves = true }
     }
 
     // MARK: Clock
 
-    private func startClock() {
+    private func stopClock() {
         clock?.cancel()
+        clock = nil
+    }
+
+    private func startClock() {
+        stopClock()
         guard !remaining.isEmpty, result == nil else { return }
         lastTick = .now
         clock = Task { [weak self] in
@@ -255,7 +294,7 @@ final class GameModel {
         let elapsed = (now - lastTick) / .seconds(1)
         lastTick = now
         let side = game.last.turn
-        guard result == nil, let left = remaining[side] else { return }
+        guard clock != nil, result == nil, let left = remaining[side] else { return }
         remaining[side] = max(0, left - elapsed)
         if left - elapsed <= 0 {
             // No win on time against a bare king.
@@ -274,10 +313,16 @@ final class GameModel {
 
     /// Decides what the engine should be doing now.
     private func refreshEngine() {
-        thinking = false
         analysis = Analysis()
-        guard engine.isAvailable else { return }
-        if isEngineTurn && atEnd {
+        guard engine.isAvailable else {
+            thinking = false
+            return
+        }
+        // The engine keeps working on its move while you look back through the game.
+        if isEngineTurn {
+            thinking = true
+            if thinkingFEN == game.last.fen { return }
+            thinkingFEN = game.last.fen
             var options = ["UCI_LimitStrength": setup.fullStrength ? "false" : "true"]
             if !setup.fullStrength { options["UCI_Elo"] = String(Int(setup.elo)) }
             var go = "go movetime 1000"
@@ -285,9 +330,12 @@ final class GameModel {
                 let inc = Int(setup.timeControl.increment * 1000)
                 go = "go wtime \(max(1, Int(w * 1000))) btime \(max(1, Int(b * 1000))) winc \(inc) binc \(inc)"
             }
-            thinking = true
             start(SearchRequest(fen: game.last.fen, options: options, go: go))
-        } else if analyzing && !position.legalMoves().isEmpty {
+            return
+        }
+        thinking = false
+        thinkingFEN = nil
+        if analyzing && !position.legalMoves().isEmpty {
             start(SearchRequest(fen: position.fen, options: ["UCI_LimitStrength": "false"], go: "go infinite"))
         } else {
             engine.stop()
@@ -301,8 +349,11 @@ final class GameModel {
 
     private func handle(_ event: EngineEvent) {
         switch event {
+        case .ready:
+            UserDefaults.standard.set(enginePath, forKey: "enginePath")
         case .info(let token, let info):
-            guard token == searchToken else { return }
+            // While you review during the engine's turn, its search is about another position.
+            guard token == searchToken, !thinking || atEnd else { return }
             let sign = searchPosition.turn == .white ? 1 : -1
             var next = Analysis(depth: info.depth)
             if let mate = info.mate {
@@ -316,12 +367,17 @@ final class GameModel {
             next.line = searchPosition.line(uci: info.line)
             analysis = next
         case .bestMove(let token, let text):
-            guard token == searchToken, thinking, isEngineTurn, atEnd,
+            guard token == searchToken, thinking, isEngineTurn,
                   let move = game.last.move(uci: text) else { return }
             thinking = false
-            play(move)
+            thinkingFEN = nil
+            commit(move)
         case .failed(let message):
+            engineFailed = true
             thinking = false
+            thinkingFEN = nil
+            // Nobody loses on time because the engine broke.
+            stopClock()
             analyzing = false
             errorMessage = message
         }
@@ -336,15 +392,18 @@ final class GameModel {
         open(url)
     }
 
-    /// Asks before replacing a game that has unsaved moves.
-    private func confirmDiscard() -> Bool {
-        guard hasUnsavedMoves else { return true }
+    private func confirm(_ title: String, _ detail: String, action: String) -> Bool {
         let alert = NSAlert()
-        alert.messageText = "Discard the current game?"
-        alert.informativeText = "Its moves have not been saved."
-        alert.addButton(withTitle: "Discard").hasDestructiveAction = true
+        alert.messageText = title
+        alert.informativeText = detail
+        alert.addButton(withTitle: action).hasDestructiveAction = true
         alert.addButton(withTitle: "Cancel")
         return alert.runModal() == .alertFirstButtonReturn
+    }
+
+    /// Asks before replacing a game that has unsaved moves.
+    func confirmDiscard() -> Bool {
+        !hasUnsavedMoves || confirm("Discard the current game?", "Its moves have not been saved.", action: "Discard")
     }
 
     func open(_ url: URL) {

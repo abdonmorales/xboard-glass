@@ -64,3 +64,26 @@ private func play(_ sans: [String], from start: Position = .start) throws -> Gam
 func rejectsBadFEN(fen: String) {
     #expect(Position(fen: fen) == nil)
 }
+
+@Test func rejectsHugeUnicodeNumerals() {
+    let rank = String(repeating: "京", count: 1000)
+    #expect(Position(fen: "\(rank)/8/8/8/8/8/8/8 w - - 0 1") == nil)
+}
+
+@Test(arguments: ["e2e4", "e2-e4", "Ng1f3", "Ngf3", "N1f3", "g1f3"])
+func tolerantSAN(text: String) {
+    #expect(Position.start.move(san: text) != nil)
+}
+
+@Test func lowercasePromotion() throws {
+    let position = try #require(Position(fen: "8/P6k/8/8/8/8/8/K7 w - - 0 1"))
+    for text in ["a8=q", "a8q", "a7a8q"] {
+        #expect(position.move(san: text)?.promotion == .queen)
+    }
+}
+
+@Test func pgnOpenCommentAndSharedTagLine() throws {
+    #expect(throws: PGN.Failure.self) { try PGN.read("1. e4 {never closed e5") }
+    let tags = try PGN.read("[White \"A\"] [Black \"B\"]\n\n1. e4 *").tags
+    #expect(tags["White"] == "A" && tags["Black"] == "B")
+}

@@ -36,12 +36,33 @@ extension Position {
         return text
     }
 
+    /// Reads SAN, tolerating common variants: zeros in castling, over-disambiguation,
+    /// long algebraic (e2e4, Ng1-f3) and lowercase promotion letters.
     public func move(san: String) -> Move? {
-        func bare(_ s: String) -> String {
-            s.replacingOccurrences(of: "0", with: "O").filter { !"+#!?=".contains($0) }
+        let text = san.replacingOccurrences(of: "e.p.", with: "").filter { !"+#!?=".contains($0) }
+        let legal = legalMoves()
+        let castle = text.replacingOccurrences(of: "0", with: "O")
+        if castle == "O-O" || castle == "O-O-O" {
+            return legal.first {
+                self[$0.from]?.kind == .king && $0.to - $0.from == (castle == "O-O" ? 2 : -2)
+            }
         }
-        let wanted = bare(san)
-        return legalMoves().first { bare(self.san(for: $0)) == wanted }
+        guard let match = text.wholeMatch(of: /([KQRBN])?([a-h])?([1-8])?[x:\-]?([a-h][1-8])([QRBNqrbn])?/),
+              let to = Square.index(match.4) else { return nil }
+        let kind = match.1.flatMap { PieceKind(rawValue: Character($0.lowercased())) }
+        let file = match.2.flatMap { "abcdefgh".firstIndex(of: $0.first!) }
+            .map { "abcdefgh".distance(from: "abcdefgh".startIndex, to: $0) }
+        let rank = match.3.flatMap { Int($0) }.map { $0 - 1 }
+        let promotion = match.5.flatMap { PieceKind(rawValue: Character($0.lowercased())) }
+        // With no piece letter it is a pawn, unless the whole origin square is given.
+        let wanted = kind ?? (file != nil && rank != nil ? nil : .pawn)
+        let found = legal.filter { move in
+            move.to == to && move.promotion == promotion
+                && (wanted == nil || self[move.from]?.kind == wanted)
+                && (file == nil || move.from % 8 == file)
+                && (rank == nil || move.from / 8 == rank)
+        }
+        return found.count == 1 ? found[0] : nil
     }
 
     public func move(uci: String) -> Move? {
@@ -73,12 +94,13 @@ public enum PGN {
     }
 
     public enum Failure: Error, LocalizedError {
-        case badFEN, badMove(String), noGame
+        case badFEN, badMove(String), noGame, openComment
         public var errorDescription: String? {
             switch self {
             case .badFEN: "The starting position in this file is not a legal chess position."
             case .badMove(let m): "“\(m)” is not a legal move at that point in the game."
             case .noGame: "The file contains no chess game."
+            case .openComment: "A comment in this file is never closed."
             }
         }
     }
@@ -93,7 +115,7 @@ public enum PGN {
             if !braceDepth && line.hasPrefix("%") { continue }
             if !braceDepth && line.hasPrefix("[") {
                 if !movetext.trimmingCharacters(in: .whitespaces).isEmpty { break } // next game
-                if let match = line.wholeMatch(of: /\[(\w+)\s+"(.*)"\]/) {
+                for match in line.matches(of: /\[(\w+)\s+"((?:\\.|[^"\\])*)"\s*\]/) {
                     tags[String(match.1)] = String(match.2)
                         .replacingOccurrences(of: "\\\"", with: "\"")
                         .replacingOccurrences(of: "\\\\", with: "\\")
@@ -116,6 +138,8 @@ public enum PGN {
             movetext.append(" ")
         }
 
+        if braceDepth { throw Failure.openComment }
+
         let start: Position
         if let fen = tags["FEN"] {
             guard let p = Position(fen: fen) else { throw Failure.badFEN }
@@ -132,7 +156,7 @@ public enum PGN {
             var word = String(token)
             if word == "(" { variation += 1; continue }
             if word == ")" { variation = max(0, variation - 1); continue }
-            if variation > 0 || word.hasPrefix("$") { continue }
+            if variation > 0 || word.hasPrefix("$") || word == "e.p." { continue }
             if ["1-0", "0-1", "1/2-1/2", "*"].contains(word) { break }
             if let number = word.prefixMatch(of: /\d+\.+/) { word.removeSubrange(number.range) }
             if word.allSatisfy({ ".!?".contains($0) }) { continue }
