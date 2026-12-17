@@ -109,8 +109,9 @@ final class GameModel {
         }
         engineFailed = false
         thinkingFEN = nil
+        // Its clock waits until the engine has answered.
+        if setup.opponent == .engine { stopClock() }
         engine.launch(path: enginePath)
-        if !engineFailed { startClock() }
         refreshEngine()
     }
 
@@ -271,6 +272,12 @@ final class GameModel {
 
     // MARK: Clock
 
+    // No time passes while the game's window is closed.
+    func windowClosed() { stopClock() }
+    func windowOpened() {
+        if !engineFailed || setup.opponent == .human { startClock() }
+    }
+
     private func stopClock() {
         clock?.cancel()
         clock = nil
@@ -351,6 +358,7 @@ final class GameModel {
         switch event {
         case .ready:
             UserDefaults.standard.set(enginePath, forKey: "enginePath")
+            if clock == nil { startClock() }
         case .info(let token, let info):
             // While you review during the engine's turn, its search is about another position.
             guard token == searchToken, !thinking || atEnd else { return }
@@ -367,8 +375,12 @@ final class GameModel {
             next.line = searchPosition.line(uci: info.line)
             analysis = next
         case .bestMove(let token, let text):
-            guard token == searchToken, thinking, isEngineTurn,
-                  let move = game.last.move(uci: text) else { return }
+            guard token == searchToken, thinking, isEngineTurn else { return }
+            guard let move = game.last.move(uci: text) else {
+                engine.shutdown()
+                handle(.failed("The engine answered with a move that is not legal here (\(text))."))
+                return
+            }
             thinking = false
             thinkingFEN = nil
             commit(move)
@@ -376,8 +388,8 @@ final class GameModel {
             engineFailed = true
             thinking = false
             thinkingFEN = nil
-            // Nobody loses on time because the engine broke.
-            stopClock()
+            // Nobody loses on time because their opponent broke.
+            if setup.opponent == .engine { stopClock() }
             analyzing = false
             errorMessage = message
         }

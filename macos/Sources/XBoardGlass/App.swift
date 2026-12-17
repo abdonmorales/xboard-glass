@@ -24,7 +24,11 @@ struct XBoardGlassApp: App {
     var body: some Scene {
         Window("XBoard", id: "main") {
             ContentView(model: model)
-                .onAppear { delegate.model = model }
+                .onAppear {
+                    delegate.model = model
+                    model.windowOpened()
+                }
+                .onDisappear { model.windowClosed() }
         }
         .defaultSize(width: 1000, height: 760)
         .commands { GameCommands(model: model) }
