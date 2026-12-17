@@ -5,7 +5,8 @@ guidance. It is a third XBoard front end beside `xaw/` and `gtk/`: the engine,
 chess server, variant, tournament and book code is XBoard's own C code, and
 `cocoa/` implements the toolkit layer with AppKit.
 
-    brew install cairo librsvg pango pkg-config polyglot stockfish
+    brew install cairo librsvg pango pkg-config
+    brew install polyglot stockfish   # optional: a UCI engine and its adapter
     ./build.sh
     open "build/XBoard Glass.app"
 

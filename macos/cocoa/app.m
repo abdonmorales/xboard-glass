@@ -415,6 +415,14 @@ static void ResizeBoard(void) {
     mainOptions[W_BOARD].min |= REPLACE;
     InitDrawingSizes(0, 0);
     DrawPosition(TRUE, NULL);
+    if (twoBoards && dualOptions[3].handle) {
+        SecondaryBoardResize(&dualOptions[3]);
+        partnerUp = 1;
+        flipView = !flipView;
+        DrawPosition(TRUE, NULL);
+        partnerUp = 0;
+        flipView = !flipView;
+    }
     view.needsDisplay = YES;
 }
 
@@ -448,7 +456,12 @@ void SecondaryBoardResize(Option * opt) {
     int w = BOARD_WIDTH * (squareSize + lineGap) + lineGap, h = BOARD_HEIGHT * (squareSize + lineGap) + lineGap;
     opt->max = w;
     opt->value = h;
-    NewCanvas(opt);
+    /* Called on every partner move: only a change of size needs a new canvas,
+       which has to be redrawn from scratch. */
+    cairo_surface_t * canvas = (cairo_surface_t *)opt->choice;
+    if (!canvas || cairo_image_surface_get_width(canvas) != w || cairo_image_surface_get_height(canvas) != h) {
+        NewCanvas(opt);
+    }
 }
 
 /* ---------------------------------------------------------------- timers */

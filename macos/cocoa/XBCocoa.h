@@ -30,6 +30,10 @@
 
 #define _(s) (s)
 
+/* Defined in backend.c. */
+extern Board partnerBoard;
+extern Boolean partnerBoardValid;
+extern char parseList[MAX_MOVES][MOVE_LEN * 2];
 extern Option * optList;
 extern int initialSquareSize;
 extern int smallLayout, tinyLayout;
@@ -45,6 +49,7 @@ void InitializeFonts(int clockFontPxlSize, int coordFontPxlSize, int fontPxlSize
 int MakeColors(void);
 int LoadPositionFromFile(FILE * f, int n, char * title);
 void NewCanvas(Option * graph);
+void SecondaryBoardResize(Option * opt);
 extern char masterSettings[];
 
 NSString * XBString(const char * s);

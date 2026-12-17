@@ -88,6 +88,8 @@ to
 Write
 .Pa xboard.debug .
 .El
+.Sh ENGINES
+The default engine is Sjeng from the macOS Chess application.
 .Sh ENVIRONMENT
 .Bl -tag -width Ds
 .It Ev CHESSDIR
@@ -101,7 +103,7 @@ Saved settings.
 Default settings.
 .El
 .Sh EXAMPLES
-Play Stockfish at five minutes with a two second increment:
+Play the default engine (Apple's Sjeng) at five minutes with a two second increment:
 .Dl open -a 'XBoard Glass' --args -tc 5 -inc 2
 .Pp
 Connect to the Free Internet Chess Server:

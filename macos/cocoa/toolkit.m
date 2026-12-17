@@ -123,16 +123,110 @@ NSWindow * XBFrontWindow(void) {
 
 /* ----------------------------------------------------------------- graphs */
 
+/* What VoiceOver sees: one button for each square, and each holdings slot. */
+@interface XBSquare : NSAccessibilityElement
+@property(nonatomic) NSPoint pixel; /* centre of the square on the board's canvas */
+@property(nonatomic, weak) XBGraphView * board;
+@end
+
+@interface XBGraphView (Squares)
+- (void)press:(XBSquare *)square;
+@end
+
+@implementation XBSquare
+- (BOOL)accessibilityPerformPress {
+    [self.board press:self];
+    return YES;
+}
+@end
+
+static NSString * PieceName(ChessSquare piece) {
+    BOOL white = piece < BlackPawn;
+    ChessSquare p = white ? piece : (ChessSquare)(piece - BlackPawn);
+    NSString * name = p == WhitePawn ? @"pawn" : p == WhiteKnight ? @"knight" : p == WhiteBishop ? @"bishop"
+        : p == WhiteRook ? @"rook" : p == WhiteQueen ? @"queen" : p == WhiteKing ? @"king"
+        : [NSString stringWithFormat:@"piece %c", toupper(PieceToChar(piece))]; /* variant pieces */
+    return [NSString stringWithFormat:@"%@ %@", white ? @"white" : @"black", name];
+}
+
 @implementation XBGraphView {
+    NSMutableArray<XBSquare *> * squares;
     NSTrackingArea * tracking;
 }
 - (BOOL)isFlipped { return YES; }
 - (BOOL)acceptsFirstResponder { return YES; }
 - (BOOL)acceptsFirstMouse:(NSEvent *)event { return YES; }
 
-- (BOOL)isBoard { return self.dialog == BoardWindow && self.option == &mainOptions[W_BOARD]; }
+- (BOOL)isMainBoard { return self.dialog == BoardWindow && self.option == &mainOptions[W_BOARD]; }
+/* The second board shows a bughouse partner's game. */
+- (BOOL)isBoard { return self.isMainBoard || (self.dialog == DummyDlg && self.option == &dualOptions[3]); }
 
-/* The main board is drawn in device pixels so that pieces stay sharp. */
+- (BOOL)isAccessibilityElement { return !self.isBoard; }
+- (NSAccessibilityRole)accessibilityRole {
+    return self.isBoard ? NSAccessibilityGroupRole : NSAccessibilityImageRole;
+}
+- (NSString *)accessibilityLabel {
+    return self.isMainBoard ? @"Chess board" : self.isBoard ? @"Partner's board" : super.accessibilityLabel;
+}
+
+/* The element is reused while the board keeps its shape, so VoiceOver stays put. */
+- (NSArray *)accessibilityChildren {
+    if (!self.isBoard || !self.window || squareSize <= 0) return super.accessibilityChildren;
+    int partner = !self.isMainBoard;
+    BOOL flipped = partner ? !flipView : flipView;
+    Board * board = partner ? &partnerBoard : &boards[currentMove];
+    if (partner && !partnerBoardValid) return @[];
+    NSRect image = self.imageRect;
+    CGFloat k = image.size.width / cairo_image_surface_get_width((cairo_surface_t *)self.option->choice);
+    if (!squares) squares = [NSMutableArray array];
+    NSUInteger used = 0;
+    /* In reading order: top row first, as on screen. */
+    for (int row = 0; row < BOARD_HEIGHT; row++) {
+        for (int column = 0; column < BOARD_WIDTH; column++) {
+            int r = flipped ? row : BOARD_HEIGHT - 1 - row;
+            int f = flipped ? BOARD_WIDTH - 1 - column : column;
+            ChessSquare piece = (*board)[r][f];
+            NSString * label;
+            if (f >= BOARD_LEFT && f < BOARD_RGHT) {
+                label = [NSString stringWithFormat:@"%c%d, %@", 'a' + f - BOARD_LEFT, r + ONE - '0',
+                         piece == EmptySquare ? @"empty" : PieceName(piece)];
+            } else {
+                /* Holdings: a column of pieces next to a column of counts. */
+                int count = f == 0 ? (int)(*board)[r][1] : f == BOARD_WIDTH - 1 ? (int)(*board)[r][BOARD_WIDTH - 2] : 0;
+                if (count <= 0 || piece == EmptySquare) continue;
+                label = [NSString stringWithFormat:@"in hand, %@, %d", PieceName(piece), count];
+            }
+            if (used == squares.count) {
+                XBSquare * square = [[XBSquare alloc] init];
+                square.accessibilityRole = NSAccessibilityButtonRole;
+                square.accessibilityParent = self;
+                square.accessibilityEnabled = YES;
+                square.board = self;
+                [squares addObject:square];
+            }
+            XBSquare * square = squares[used++];
+            square.accessibilityLabel = label;
+            square.pixel = NSMakePoint(lineGap + column * (squareSize + lineGap) + squareSize / 2,
+                                       lineGap + row * (squareSize + lineGap) + squareSize / 2);
+            NSRect r2 = NSMakeRect(image.origin.x + (square.pixel.x - squareSize / 2) * k,
+                                   image.origin.y + (square.pixel.y - squareSize / 2) * k,
+                                   squareSize * k, squareSize * k);
+            square.accessibilityFrame = [self.window convertRectToScreen:[self convertRect:r2 toView:nil]];
+        }
+    }
+    return [squares subarrayWithRange:NSMakeRange(0, used)];
+}
+
+/* VoiceOver's "press" is a click in the middle of the square. */
+- (void)press:(XBSquare *)square {
+    if (!self.isMainBoard || self.window.attachedSheet) return;
+    XBShift = XBControl = 0;
+    [self send:1 x:square.pixel.x y:square.pixel.y];
+    [self send:-1 x:square.pixel.x y:square.pixel.y];
+    NSAccessibilityPostNotification(self, NSAccessibilityLayoutChangedNotification);
+}
+
+/* Boards are drawn in device pixels so that pieces stay sharp. */
 - (CGFloat)pixels { return self.isBoard ? self.window.backingScaleFactor ?: 2 : 1; }
 
 - (NSRect)imageRect {
@@ -173,7 +267,7 @@ NSWindow * XBFrontWindow(void) {
     if (NSEqualSizes(old, size) || size.width < 8 || size.height < 8) return;
     Option * o = self.option;
     if (self.isBoard) {
-        XBBoardViewDidResize(self);
+        if (self.isMainBoard) XBBoardViewDidResize(self);
     } else if (o && o->target) {
         /* Give the drawing code a new canvas of the view's size. */
         CGFloat scale = self.window.backingScaleFactor ?: 2;
@@ -288,7 +382,20 @@ void gtk_widget_queue_draw_area(GtkWidget * widget, int x, int y, int w, int h) 
     view.needsDisplay = YES;
 }
 
+static void AnnounceMove(void) {
+    static int announced;
+    if (currentMove == announced || !NSWorkspace.sharedWorkspace.voiceOverEnabled) return;
+    announced = currentMove;
+    if (currentMove <= 0 || !parseList[currentMove - 1][0]) return;
+    NSString * text = [NSString stringWithFormat:@"%@ %@", currentMove % 2 ? @"White" : @"Black",
+                       XBString(parseList[currentMove - 1])];
+    NSAccessibilityPostNotificationWithUserInfo(NSApp.mainWindow ?: XBWindows[BoardWindow],
+        NSAccessibilityAnnouncementRequestedNotification,
+        @{NSAccessibilityAnnouncementKey : text, NSAccessibilityPriorityKey : @(NSAccessibilityPriorityHigh)});
+}
+
 void GraphExpose(Option * opt, int x, int y, int w, int h) {
+    if (opt == &mainOptions[W_BOARD]) AnnounceMove();
     if (opt && opt->handle) [(NSView *)Widget(opt) setNeedsDisplay:YES];
 }
 
@@ -852,9 +959,6 @@ static int BoardWindowPopUp(Option * option) {
     board.option = &option[W_BOARD];
     board.dialog = dlg;
     board.translatesAutoresizingMaskIntoConstraints = NO;
-    board.accessibilityLabel = @"Chess board";
-    board.accessibilityRole = NSAccessibilityImageRole;
-    board.accessibilityElement = YES;
     option[W_BOARD].handle = Keep(dlg, board);
     option[W_BOARD].choice = (char **)cairo_image_surface_create(CAIRO_FORMAT_ARGB32, option[W_BOARD].max,
                                                                   option[W_BOARD].value);
@@ -1164,6 +1268,21 @@ int GenericPopUp(Option * option, char * title, DialogClass dlgNr, DialogClass p
                 break;
             }
             case Graph: {
+                if (dlgNr == DummyDlg && o == &dualOptions[3]) {
+                    CGFloat scale = NSScreen.mainScreen.backingScaleFactor ?: 2;
+                    CGFloat w = o->max / scale, h = o->value / scale;
+                    XBGraphView * partner = [[XBGraphView alloc] initWithFrame:NSMakeRect(0, 0, w, h)];
+                    partner.option = o;
+                    partner.dialog = dlgNr;
+                    partner.translatesAutoresizingMaskIntoConstraints = NO;
+                    o->choice = (char **)cairo_image_surface_create(CAIRO_FORMAT_ARGB32, o->max, o->value);
+                    o->handle = Keep(dlgNr, partner);
+                    Width(partner, w);
+                    [partner.heightAnchor constraintEqualToAnchor:partner.widthAnchor multiplier:h / w].active = YES;
+                    [line addArrangedSubview:partner];
+                    if (line.arrangedSubviews.count == 1) Stretch(partner, line);
+                    break;
+                }
                 XBGraphView * graph = [[XBGraphView alloc] initWithFrame:NSMakeRect(0, 0, o->max, o->value)];
                 graph.option = o;
                 graph.dialog = dlgNr;
@@ -1275,6 +1394,8 @@ int GenericPopUp(Option * option, char * title, DialogClass dlgNr, DialogClass p
             CGFloat step = (cascade++ % 5) * 24;
             CGFloat x = NSMaxX(main) + 12;
             if (x + panel.frame.size.width > NSMaxX(screenRect)) x = NSMinX(main) - panel.frame.size.width - 12;
+            /* Failing that, against the right edge, over as little of the board as possible. */
+            if (x < NSMinX(screenRect)) x = NSMaxX(screenRect) - panel.frame.size.width;
             if (main.size.width && x >= NSMinX(screenRect)) {
                 [panel setFrameTopLeftPoint:NSMakePoint(x, NSMaxY(main) - step)];
             } else {
