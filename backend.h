@@ -224,6 +224,7 @@ char * StrSave(char * s);
 char * StrSavePtr(char * s, char ** savePtr);
 char * SavePart(char *);
 char * safeStrCpy(char * dst, const char * src, size_t count);
+char * safeStrCat(char * dst, const char * src, size_t count);
 
 int StrCaseCmp(char * s1, char * s2);
 int ToLower(int c);
