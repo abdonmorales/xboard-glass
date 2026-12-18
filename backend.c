@@ -360,6 +360,15 @@ char * safeStrCpy(char * dst, const char * src, size_t count) {
     return dst;
 }
 
+/* strcat that never writes past dst[count - 1]; an overlong src is truncated */
+char * safeStrCat(char * dst, const char * src, size_t count) {
+    size_t len = strnlen(dst, count);
+    if (len < count) {
+        safeStrCpy(dst + len, src, count - len);
+    }
+    return dst;
+}
+
 /* Fake up flags for now, as we aren't keeping track of castling availability yet.
 
 [HGM] Change of logic: the flag now only indicates the type of castlings allowed by the rule of the game.  The actual rights
@@ -2242,6 +2251,18 @@ void ics_printf(char * format, ...) {
     va_end(args);
 }
 
+/* Report a failed write to the server once.  DisplayFatalError() itself tries to send "logout", which fails on the same dead
+connection; without this guard that recursion overflows the stack when the server goes away. */
+static void IcsWriteFailed(int error) {
+    static int reporting = 0;
+    if (reporting) {
+        return;
+    }
+    reporting = 1;
+    DisplayFatalError(_("Error writing to ICS"), error, 1);
+    reporting = 0;
+}
+
 void SendToICS(char * s) {
     int count, outCount, outError;
 
@@ -2252,7 +2273,7 @@ void SendToICS(char * s) {
     count = strlen(s);
     outCount = OutputMaybeTelnet(icsPR, s, count, &outError);
     if (outCount < count) {
-        DisplayFatalError(_("Error writing to ICS"), outError, 1);
+        IcsWriteFailed(outError);
     }
 }
 
@@ -2273,7 +2294,7 @@ void SendToICSDelayed(char * s, long msdelay) {
     }
     outCount = OutputToProcessDelayed(icsPR, s, count, &outError, msdelay);
     if (outCount < count) {
-        DisplayFatalError(_("Error writing to ICS"), outError, 1);
+        IcsWriteFailed(outError);
     }
 }
 
@@ -2563,6 +2584,9 @@ int looking_at(char * buf, int * index, char * pattern) {
         if (*patternp == '*') {
             if (*bufp == *(patternp + 1)) {
                 *matchp = NULLCHAR;
+                if (star_count + 1 >= STAR_MATCH_N) {
+                    return FALSE;
+                }
                 matchp = star_match[++star_count];
                 patternp += 2;
                 bufp++;
@@ -2575,7 +2599,11 @@ int looking_at(char * buf, int * index, char * pattern) {
                     return FALSE;
                 }
             } else {
-                *matchp++ = *bufp++;
+                /* keep the match inside its star_match entry; longer text is truncated but still skipped */
+                if (matchp < star_match[star_count] + MSG_SIZ - 1) {
+                    *matchp++ = *bufp;
+                }
+                bufp++;
                 continue;
             }
         }
@@ -2592,6 +2620,19 @@ void SendToPlayer(char * data, int length) {
     outCount = OutputToProcess(NoProc, data, length, &error);
     if (outCount < length) {
         DisplayFatalError(_("Error writing to display"), error, 1);
+    }
+}
+
+/* Read "game N white [...] black [...] <- P" into white_holding, black_holding and new_piece (MSG_SIZ), without letting a
+long or malformed line from the ICS overrun them, and strip the closing brackets. */
+static void ParseIcsHoldings(char * line, int * gamenum, char * new_piece) {
+    white_holding[0] = black_holding[0] = new_piece[0] = NULLCHAR;
+    sscanf(line, "game %d white [%63s black [%63s <- %511s", gamenum, white_holding, black_holding, new_piece);
+    if (*white_holding) {
+        white_holding[strlen(white_holding) - 1] = NULLCHAR;
+    }
+    if (*black_holding) {
+        black_holding[strlen(black_holding) - 1] = NULLCHAR;
     }
 }
 
@@ -2974,11 +3015,11 @@ Boolean MatchSoughtLine(char * line) {
     int nr, base, inc, u = 0;
     char dummy;
 
-    if (sscanf(line, "%d %s %s %d %d rated %s", &nr, rating, handle, &base, &inc, type) == 6 ||
-     sscanf(line, "%d %s %s %s %d %d rated %c", &nr, rating, handle, type, &base, &inc, &dummy) == 7 ||
+    if (sscanf(line, "%d %511s %511s %d %d rated %511s", &nr, rating, handle, &base, &inc, type) == 6 ||
+     sscanf(line, "%d %511s %511s %511s %d %d rated %c", &nr, rating, handle, type, &base, &inc, &dummy) == 7 ||
      (u = 1) &&
-      (sscanf(line, "%d %s %s %d %d unrated %s", &nr, rating, handle, &base, &inc, type) == 6 ||
-       sscanf(line, "%d %s %s %s %d %d unrated %c", &nr, rating, handle, type, &base, &inc, &dummy) == 7)) {
+      (sscanf(line, "%d %511s %511s %d %d unrated %511s", &nr, rating, handle, &base, &inc, type) == 6 ||
+       sscanf(line, "%d %511s %511s %511s %d %d unrated %c", &nr, rating, handle, type, &base, &inc, &dummy) == 7)) {
         /* match: compact and save the line */
         AddAd(handle, rating, base, inc, u ? 'u' : 'r', type, nr, FALSE);
         return TRUE;
@@ -3177,6 +3218,11 @@ void read_from_ics(InputSourceRef isr, void * closure, char * data, int count, i
     if (count > 0) {
         /* If last read ended with a partial line that we couldn't parse, prepend it to the new read and try again. */
         if (leftover_len > 0) {
+            /* a partial line that keeps growing without a newline would overrun buf: show it as is and start afresh */
+            if (leftover_len + count + strlen(cont_seq) + 1 > BUF_SIZE) {
+                SendToPlayer(&buf[leftover_start], leftover_len);
+                leftover_len = 0;
+            }
             for (i = 0; i < leftover_len; i++) {
                 buf[i] = buf[leftover_start + i];
             }
@@ -3219,7 +3265,10 @@ void read_from_ics(InputSourceRef isr, void * closure, char * data, int count, i
                 }
             }
 
-            /* copy this char */
+            /* copy this char, never past the end of buf */
+            if (buf_len >= BUF_SIZE - (int)strlen(cont_seq) - 1) {
+                break;
+            }
             *bp++ = data[i];
             buf_len++;
         }
@@ -3377,8 +3426,10 @@ void read_from_ics(InputSourceRef isr, void * closure, char * data, int count, i
             }
 
             if (started == STARTED_COMMENT) {
-                /* Accumulate characters in comment */
-                parse[parse_pos++] = buf[i];
+                /* Accumulate characters in comment; an overlong line is cut short rather than overrunning parse[] */
+                if (parse_pos < (int)sizeof(parse) - 2 || (buf[i] == '\n' && parse_pos < (int)sizeof(parse) - 1)) {
+                    parse[parse_pos++] = buf[i];
+                }
                 if (buf[i] == '\n') {
                     parse[parse_pos] = NULLCHAR;
                     if (chattingPartner >= 0) {
@@ -3389,7 +3440,9 @@ void read_from_ics(InputSourceRef isr, void * closure, char * data, int count, i
                             /* broadcasted talk also goes to private chatbox of talker */
                             int p;
                             /* strip closing delimiter */
-                            talker[strlen(talker + 1) - 1] = NULLCHAR;
+                            if (talker[0] && talker[1]) {
+                                talker[strlen(talker + 1) - 1] = NULLCHAR;
+                            }
                             for (p = 0; p < MAX_CHAT; p++) {
                                 if (!StrCaseCmp(talker + 1, chatPartner[p])) {
                                     snprintf(mess, MSG_SIZ, "%s: %s", chatPartner[chattingPartner], parse);
@@ -3652,7 +3705,15 @@ void read_from_ics(InputSourceRef isr, void * closure, char * data, int count, i
               looking_at(buf, &i, "*(*)(*)(*)(*):") && sscanf(star_match[4], "%d", &channel) == 1)) {
                 int p;
                 /* strip (C) or (U) off ICS handle */
-                sscanf(star_match[0], "%[^(]", talker + 1);
+                {
+                    /* room for an opening delimiter, the handle, a closing "] " and the NUL */
+                    size_t n = strcspn(star_match[0], "(");
+                    if (n > MSG_SIZ - 4) {
+                        n = MSG_SIZ - 4;
+                    }
+                    memcpy(talker + 1, star_match[0], n);
+                    talker[n + 1] = NULLCHAR;
+                }
                 chattingPartner = -1;
                 collective = 0;
 
@@ -4127,8 +4188,14 @@ void read_from_ics(InputSourceRef isr, void * closure, char * data, int count, i
                 switch (started) {
                 case STARTED_MOVES:
                 case STARTED_MOVES_NOHIDE:
-                    memcpy(&parse[parse_pos], &buf[oldi], i - oldi);
-                    parse[parse_pos + i - oldi] = NULLCHAR;
+                    {
+                        int n = i - oldi;
+                        if (n > (int)sizeof(parse) - 1 - parse_pos) {
+                            n = sizeof(parse) - 1 - parse_pos;
+                        }
+                        memcpy(&parse[parse_pos], &buf[oldi], n);
+                        parse[parse_pos + n] = NULLCHAR;
+                    }
                     ParseGameHistory(parse);
 #if ZIPPY
                     if (appData.zippyPlay && first.initDone) {
@@ -4241,8 +4308,10 @@ void read_from_ics(InputSourceRef isr, void * closure, char * data, int count, i
             if ((started == STARTED_MOVES || started == STARTED_BOARD || started == STARTED_HOLDINGS ||
                  started == STARTED_MOVES_NOHIDE) &&
              i >= leftover_len) {
-                /* Accumulate characters in move list or board */
-                parse[parse_pos++] = buf[i];
+                /* Accumulate characters in move list or board, leaving room for the terminator */
+                if (parse_pos < (int)sizeof(parse) - 1) {
+                    parse[parse_pos++] = buf[i];
+                }
             }
 
             /* Start of game messages.  Mostly we detect start of game when the first board image arrives.  On some versions of the
@@ -4565,9 +4634,7 @@ void read_from_ics(InputSourceRef isr, void * closure, char * data, int count, i
                         /* [HGM] bughouse: old code if part of foreground game */
                         if (gamenum == ics_gamenum) {
                             new_piece[0] = NULLCHAR;
-                            sscanf(parse, "game %d white [%s black [%s <- %s", &gamenum, white_holding, black_holding, new_piece);
-                            white_holding[strlen(white_holding) - 1] = NULLCHAR;
-                            black_holding[strlen(black_holding) - 1] = NULLCHAR;
+                            ParseIcsHoldings(parse, &gamenum, new_piece);
                             if (gameInfo.variant == VariantNormal) {
                                 /* [HGM] We seem to switch variant during a game!  Presumably no holdings were displayed, so we have
                                 to move the position two files to the right to create room for them! */
@@ -4607,7 +4674,7 @@ void read_from_ics(InputSourceRef isr, void * closure, char * data, int count, i
                             }
 #endif /*ZIPPY*/
                             if (tinyLayout || smallLayout) {
-                                char wh[16], bh[16];
+                                char wh[sizeof(white_holding)], bh[sizeof(black_holding)];
                                 PackHolding(wh, white_holding);
                                 PackHolding(bh, black_holding);
                                 snprintf(str, MSG_SIZ, "[%s-%s] %s-%s", wh, bh, gameInfo.white, gameInfo.black);
@@ -4622,9 +4689,7 @@ void read_from_ics(InputSourceRef isr, void * closure, char * data, int count, i
                             DisplayTitle(str);
                         } else if (appData.bgObserve) {
                             /* [HGM] bughouse: holdings of other game => background */
-                            sscanf(parse, "game %d white [%s black [%s <- %s", &gamenum, white_holding, black_holding, new_piece);
-                            white_holding[strlen(white_holding) - 1] = NULLCHAR;
-                            black_holding[strlen(black_holding) - 1] = NULLCHAR;
+                            ParseIcsHoldings(parse, &gamenum, new_piece);
                             /* [HGM] copy holdings to partner-board holdings area */
                             CopyHoldings(partnerBoard, white_holding, WhitePawn);
                             CopyHoldings(partnerBoard, black_holding, BlackPawn);
@@ -4684,7 +4749,7 @@ The "<12> " is stripped before it gets to this routine.  The two trailing zeroes
 addition, and some chess servers may not have them, or may have only the first.  Additional trailing fields may be added in the
 future. */
 
-#define PATTERN "%c%d%d%d%d%d%d%d%s%s%d%d%d%d%d%d%d%d%s%s%s%d%d"
+#define PATTERN "%c%d%d%d%d%d%d%d%31s%31s%d%d%d%d%d%d%d%d%511s%511s%511s%d%d"
 
 #define RELATION_OBSERVING_PLAYED 0
 /* examined, oldmoves, or smoves */
@@ -4732,7 +4797,7 @@ void ParseBoard12(char * string) {
     {
         /* [HGM] figure out how many ranks and files the board has, for ICS extension used by Capablanca server */
         int i = 0, j;
-        while (i < 199 && (string[i] != ' ' || string[i + 2] != ' ')) {
+        while (i < 199 && string[i] && (string[i] != ' ' || string[i + 1] && string[i + 2] != ' ')) {
             if (string[i] == ' ') {
                 ranks++;
                 files = 0;
@@ -4749,6 +4814,12 @@ void ParseBoard12(char * string) {
             board_chars[j] = string[j];
         }
         board_chars[i] = '\0';
+        /* every rank must be equally wide and the board must fit in Board[][] with room for holdings and status ranks */
+        if (!string[i] || files < 1 || files > BOARD_FILES - 4 || ranks > BOARD_RANKS - 2 || i != ranks * (files + 1) - 1) {
+            snprintf(str, MSG_SIZ, _("Failed to parse board string:\n\"%s\""), string);
+            DisplayError(str, 0);
+            return;
+        }
         string += i + 1;
     }
     n = sscanf(string, PATTERN, &to_play, &double_push, &castle_ws, &castle_wl, &castle_bs, &castle_bl, &irrev_count, &gamenum,
@@ -4765,6 +4836,11 @@ void ParseBoard12(char * string) {
     moveNum = (moveNum - 1) * 2;
     if (to_play == 'B') {
         moveNum++;
+    }
+    if (moveNum < 0) {
+        snprintf(str, MSG_SIZ, _("Failed to parse board string:\n\"%s\""), string);
+        DisplayError(str, 0);
+        return;
     }
     if (moveNum > framePtr) {
         /* [HGM] vari: do not run into saved variations */
@@ -4975,7 +5051,7 @@ void ParseBoard12(char * string) {
         ics_gamenum = gamenum;
         if (gamenum == gs_gamenum) {
             int klen = strlen(gs_kind);
-            if (gs_kind[klen - 1] == '.') {
+            if (klen > 0 && gs_kind[klen - 1] == '.') {
                 gs_kind[klen - 1] = NULLCHAR;
             }
             snprintf(str, MSG_SIZ, "ICS %s", gs_kind);
@@ -5290,8 +5366,8 @@ void ParseBoard12(char * string) {
         if (moveNum <= backwardMostMove) {
             /* We don't know what the board looked like before this move.  Punt. */
             safeStrCpy(parseList[moveNum - 1], move_str, sizeof(parseList[moveNum - 1]) / sizeof(parseList[moveNum - 1][0]));
-            strcat(parseList[moveNum - 1], " ");
-            strcat(parseList[moveNum - 1], elapsed_time);
+            safeStrCat(parseList[moveNum - 1], " ", sizeof(parseList[0]));
+            safeStrCat(parseList[moveNum - 1], elapsed_time, sizeof(parseList[0]));
             moveList[moveNum - 1][0] = NULLCHAR;
         } else if (strcmp(move_str, "none") == 0) {
             /* [HGM] long SAN: swapped order; test for 'none' before parsing move */
@@ -5309,7 +5385,7 @@ void ParseBoard12(char * string) {
 
             if (gameInfo.variant == VariantShogi && !strchr(move_str, '=') && !strchr(move_str, '@')) {
                 /* If ICS does not say 'promote' on non-drop, we defer. */
-                strcat(move_str, "=");
+                safeStrCat(move_str, "=", MSG_SIZ);
             }
             /* str looks something like "Q/a1-a2"; kill the slash. */
             if (str[1] == '/') {
@@ -5320,7 +5396,7 @@ void ParseBoard12(char * string) {
             }
             if ((prom = strstr(move_str, "=")) && !strstr(buf, "=")) {
                 /* long move lacks promo specification! */
-                strcat(buf, prom);
+                safeStrCat(buf, prom, MSG_SIZ);
             }
             /* drops never ambiguous (parser chokes on long form!) */
             if (!appData.testLegality && move_str[1] != '@') {
@@ -5342,17 +5418,17 @@ void ParseBoard12(char * string) {
                     break;
                 case MT_CHECK:
                     if (!IS_SHOGI(gameInfo.variant)) {
-                        strcat(parseList[moveNum - 1], "+");
+                        safeStrCat(parseList[moveNum - 1], "+", sizeof(parseList[0]));
                     }
                     break;
                 case MT_CHECKMATE:
                 /* [HGM] xq: for notation stalemate that wins counts as checkmate */
                 case MT_STAINMATE:
-                    strcat(parseList[moveNum - 1], "#");
+                    safeStrCat(parseList[moveNum - 1], "#", sizeof(parseList[0]));
                     break;
                 }
-                strcat(parseList[moveNum - 1], " ");
-                strcat(parseList[moveNum - 1], elapsed_time);
+                safeStrCat(parseList[moveNum - 1], " ", sizeof(parseList[0]));
+                safeStrCat(parseList[moveNum - 1], elapsed_time, sizeof(parseList[0]));
                 /* currentMoveString is set as a side-effect of ParseOneMove */
                 if (gameInfo.variant == VariantShogi && currentMoveString[4]) {
                     currentMoveString[4] = '^';
@@ -5402,8 +5478,8 @@ void ParseBoard12(char * string) {
                      gameInfo.holdingsWidth);
                 }
                 safeStrCpy(parseList[moveNum - 1], move_str, sizeof(parseList[moveNum - 1]) / sizeof(parseList[moveNum - 1][0]));
-                strcat(parseList[moveNum - 1], " ");
-                strcat(parseList[moveNum - 1], elapsed_time);
+                safeStrCat(parseList[moveNum - 1], " ", sizeof(parseList[0]));
+                safeStrCat(parseList[moveNum - 1], elapsed_time, sizeof(parseList[0]));
                 moveList[moveNum - 1][0] = NULLCHAR;
                 fromX = fromY = toX = toY = -1;
             }
@@ -10358,8 +10434,8 @@ FakeBookMove:  /* [HGM] book: we jump here to simulate machine moves after book 
     if (cps == &first && bookRequested) {
         if (message[0] == '\t' || message[0] == ' ') {
             /* Part of the book output is here: append it. */
-            strcat(bookOutput, message);
-            strcat(bookOutput, "  \n");
+            safeStrCat(bookOutput, message, sizeof(bookOutput));
+            safeStrCat(bookOutput, "  \n", sizeof(bookOutput));
             return;
         } else if (bookOutput[0] != NULLCHAR) {
             /* All of book output has arrived: display it. */
@@ -10377,8 +10453,8 @@ FakeBookMove:  /* [HGM] book: we jump here to simulate machine moves after book 
     }
 
     /* Look for machine move. */
-    if ((sscanf(message, "%s %s %s", buf1, buf2, machineMove) == 3 && strcmp(buf2, "...") == 0) ||
-     (sscanf(message, "%s %s", buf1, machineMove) == 2 && strcmp(buf1, "move") == 0)) {
+    if ((sscanf(message, "%5119s %511s %511s", buf1, buf2, machineMove) == 3 && strcmp(buf2, "...") == 0) ||
+     (sscanf(message, "%5119s %511s", buf1, machineMove) == 2 && strcmp(buf1, "move") == 0)) {
         int fromX, fromY, toX, toY;
         if (pausing && !cps->pause) {
             /* For pausing engine that does not support 'pause', we stash its move for processing when we resume. */
@@ -10795,7 +10871,7 @@ FakeBookMove:  /* [HGM] book: we jump here to simulate machine moves after book 
             return;
         }
         *buf = NULLCHAR;
-        if (sscanf(message, "setup (%s", buf) == 1) {
+        if (sscanf(message, "setup (%511s", buf) == 1) {
             char * ptc = strlen(buf) < 3 ? "PNBRQKpnbrqk" : buf;
             s = 8 + strlen(buf), buf[s - 9] = NULLCHAR, SetCharTableEsc(pieceToChar, ptc, SUFFIXES);
             free_then_strdup(&appData.pieceToCharTable, ptc);
@@ -10804,7 +10880,7 @@ FakeBookMove:  /* [HGM] book: we jump here to simulate machine moves after book 
             }
         }
         CopyBoard(tmp, boards[0]);
-        dummy = sscanf(message + s, "%dx%d+%d_%s", &w, &h, &hand, varName);
+        dummy = sscanf(message + s, "%dx%d+%d_%511s", &w, &h, &hand, varName);
         if (dummy >= 3) {
             while (message[s] && message[s++] != ' ')
                 ;
@@ -10859,7 +10935,7 @@ FakeBookMove:  /* [HGM] book: we jump here to simulate machine moves after book 
         }
         return;
     }
-    if (sscanf(message, "piece %s %s", buf2, buf1) == 2) {
+    if (sscanf(message, "piece %511s %5119s", buf2, buf1) == 2) {
         ChessSquare piece = WhitePawn;
         char *p = message + 6, *q, *s = SUFFIXES, ID = *p, promoted = 0;
         if (*p == '+') {
@@ -10900,7 +10976,7 @@ FakeBookMove:  /* [HGM] book: we jump here to simulate machine moves after book 
         }
         return;
     }
-    if (sscanf(message, "choice %s", promoRestrict) == 1) {
+    if (sscanf(message, "choice %511s", promoRestrict) == 1) {
         if (gameMode == BeginningOfGame && cps == &first &&
          (!appData.testLegality || *engineVariant != NULLCHAR || gameInfo.variant == VariantFairy)) {
             /* redefine promotion choice for entire game */
@@ -11047,9 +11123,9 @@ FakeBookMove:  /* [HGM] book: we jump here to simulate machine moves after book 
         DisplayError(message, 0);
         return;
     }
-    if (sscanf(message, "askuser %s %[^\n]", buf1, buf2) == 2) {
+    if (sscanf(message, "askuser %5119s %511[^\n]", buf1, buf2) == 2) {
         safeStrCpy(realname, cps->tidy, sizeof(realname) / sizeof(realname[0]));
-        strcat(realname, " query");
+        safeStrCat(realname, " query", sizeof(realname));
         AskQuestion(realname, buf2, buf1, cps->pr);
         return;
     }
@@ -11288,7 +11364,7 @@ FakeBookMove:  /* [HGM] book: we jump here to simulate machine moves after book 
     }
 
     /* Look for hint output. */
-    if (sscanf(message, "Hint: %s", buf1) == 1) {
+    if (sscanf(message, "Hint: %5119s", buf1) == 1) {
         int fromX, fromY, toX, toY;
         if (cps == &first && hintRequested) {
             hintRequested = FALSE;
@@ -11523,7 +11599,7 @@ FakeBookMove:  /* [HGM] book: we jump here to simulate machine moves after book 
             ChessProgramStats tempStats = programStats;
             int solved = 0;
             buf1[0] = NULLCHAR;
-            if (sscanf(message, "%d%c %d %d %llu %[^\n]\n", &plylev, &plyext, &curscore, &time, &nodes, buf1) >= 5) {
+            if (sscanf(message, "%d%c %d %d %llu %5119[^\n]\n", &plylev, &plyext, &curscore, &time, &nodes, buf1) >= 5) {
                 char score_buf[MSG_SIZ];
 
                 /* TODO: Investigate whether this hack can be deleted. */
@@ -11694,7 +11770,7 @@ FakeBookMove:  /* [HGM] book: we jump here to simulate machine moves after book 
                         if (appData.debugMode) {
                             fprintf(debugFP, "PV is too long for thinkOutput, truncating.\n");
                         }
-                        pv[max_len + 1] = '\0';
+                        pv[max_len] = '\0';
                     }
 
                     strcat(thinkOutput, pv);
@@ -11708,7 +11784,7 @@ FakeBookMove:  /* [HGM] book: we jump here to simulate machine moves after book 
 
             } else if ((p = StrStr(message, "(only move)")) != NULL) {
                 /* crafty (9.25+) says "(only move) <move>" if there is only 1 legal move. */
-                sscanf(p, "(only move) %s", buf1);
+                sscanf(p, "(only move) %511s", buf1);
                 snprintf(thinkOutput, sizeof(thinkOutput) / sizeof(thinkOutput[0]), "%s (only move)", buf1);
                 sprintf(programStats.movelist, "%s (only move)", buf1);
                 programStats.depth = 1;
@@ -11729,7 +11805,7 @@ FakeBookMove:  /* [HGM] book: we jump here to simulate machine moves after book 
                     DisplayMove(currentMove - 1);
                 }
                 return;
-            } else if (sscanf(message, "stat01: %d %llu %d %d %d %s", &time, &nodes, &plylev, &mvleft, &mvtot, mvname) >= 5) {
+            } else if (sscanf(message, "stat01: %d %llu %d %d %d %31s", &time, &nodes, &plylev, &mvleft, &mvtot, mvname) >= 5) {
                 /* The stat01: line is from Crafty (9.29+) in response to the "." command */
                 programStats.seen_stat = 1;
                 cps->maybeThinking = TRUE;
@@ -11791,7 +11867,7 @@ FakeBookMove:  /* [HGM] book: we jump here to simulate machine moves after book 
         } else {
             buf1[0] = NULLCHAR;
 
-            if (sscanf(message, "%d%c %d %d %llu %[^\n]\n", &plylev, &plyext, &curscore, &time, &nodes, buf1) >= 5) {
+            if (sscanf(message, "%d%c %d %d %llu %5119[^\n]\n", &plylev, &plyext, &curscore, &time, &nodes, buf1) >= 5) {
                 ChessProgramStats cpstats;
 
                 if (plyext != ' ' && plyext != '\t') {
@@ -11856,8 +11932,11 @@ void ParseGameHistory(char * game) {
         game++;
     }
     p = buf;
-    while (*game != ' ') {
-        *p++ = *game++;
+    while (*game && *game != ' ' && *game != '\n') {
+        if (p < buf + MSG_SIZ - 1) {
+            *p++ = *game;
+        }
+        game++;
     }
     *p = NULLCHAR;
     gameInfo.white = StrSave(buf);
@@ -11865,8 +11944,11 @@ void ParseGameHistory(char * game) {
         game++;
     }
     p = buf;
-    while (*game != ' ' && *game != '\n') {
-        *p++ = *game++;
+    while (*game && *game != ' ' && *game != '\n') {
+        if (p < buf + MSG_SIZ - 1) {
+            *p++ = *game;
+        }
+        game++;
     }
     *p = NULLCHAR;
     gameInfo.black = StrSave(buf);
@@ -11963,8 +12045,8 @@ void ParseGameHistory(char * game) {
             return;
         case ElapsedTime:
             if (boardIndex > (blackPlaysFirst ? 1 : 0)) {
-                strcat(parseList[boardIndex - 1], " ");
-                strcat(parseList[boardIndex - 1], yy_text);
+                safeStrCat(parseList[boardIndex - 1], " ", sizeof(parseList[0]));
+                safeStrCat(parseList[boardIndex - 1], yy_text, sizeof(parseList[0]));
             }
             continue;
         case Comment:
@@ -12009,7 +12091,8 @@ void ParseGameHistory(char * game) {
             gameInfo.resultDetails = StrSave(p);
             continue;
         }
-        if (boardIndex >= forwardMostMove && !(gameMode == IcsObserving && ics_gamenum == -1)) {
+        if (boardIndex >= forwardMostMove && !(gameMode == IcsObserving && ics_gamenum == -1) ||
+         boardIndex + 1 >= framePtr) {
             backwardMostMove = blackPlaysFirst ? 1 : 0;
             return;
         }
@@ -13321,6 +13404,7 @@ int CreateTourney(char * name) {
 int NamesToList(char * names, char ** engineList, char ** engineMnemonic, char * group) {
     char buf[2 * MSG_SIZ], *p, *q;
     int i = 1, header, skip, all = !strcmp(group, "all"), depth = 0;
+    /* buf must also hold a " (variant)" suffix appended below */
     insert = names;  /* afterwards, this global will point just after last retrieved engine line or group end in the 'names' */
     skip = !all && group[0];  /* if group requested, we start in skip mode */
     for (; *names && depth >= 0 && i < MAXENGINES - 1; names = p) {
@@ -13328,7 +13412,10 @@ int NamesToList(char * names, char ** engineList, char ** engineMnemonic, char *
         q = buf;
         header = 0;
         while (*p && *p != '\n') {
-            *q++ = *p++;
+            if (q < buf + MSG_SIZ) {
+                *q++ = *p;
+            }
+            p++;
         }
         *q = 0;
         if (*p == '\n') {
@@ -13367,7 +13454,7 @@ int NamesToList(char * names, char ** engineList, char ** engineMnemonic, char *
         if ((q = strstr(engineList[i] + 2, "variant")) && q[-2] == ' ' && (q[-1] == '/' || q[-1] == '-') &&
          (q[7] == ' ' || q[7] == '=')) {
             strcat(buf, " (");
-            sscanf(q + 8, "%s", buf + strlen(buf));
+            sscanf(q + 8, "%500s", buf + strlen(buf));
             strcat(buf, ")");
         }
         engineMnemonic[i] = strdup(buf);
@@ -20120,6 +20207,10 @@ range. */
     int max = INT_MAX;
     int def;
 
+    /* the tail of the name buffer (MSG_SIZ bytes) stores the default value below, so the definition must end before it */
+    if (strlen(opt->name) >= MSG_SIZ - 104) {
+        return FALSE;
+    }
     /* OK for spin/slider and checkbox */
     opt->target = &opt->value;
     if (p = strstr(opt->name, " -spin ")) {
@@ -20181,6 +20272,14 @@ range. */
         opt->value = (def != 0);
         opt->type = CheckBox;
     } else if (p = strstr(opt->name, " -combo ")) {
+        /* make sure comboList has room for every choice plus the terminating NULL */
+        n = 2;
+        for (q = p + 8; (q = StrStr(q, " /// ")); q += 5) {
+            n++;
+        }
+        if (cps->comboCnt + n > sizeof(cps->comboList) / sizeof(cps->comboList[0])) {
+            return FALSE;
+        }
         /* cheat with pointer type */
         opt->textValue = (char *)(opt->choice = &cps->comboList[cps->comboCnt]);
         /* holds possible choices */
@@ -21640,16 +21739,25 @@ Boolean ParseFEN(Board board, int * blackPlaysFirst, char * fen, Boolean autoSiz
                 }
 #endif
             } else if (*p == '*') {
+                if (j >= gameInfo.boardWidth) {
+                    return FALSE;
+                }
                 board[i][(j++) + gameInfo.holdingsWidth] = DarkSquare;
                 p++;
             } else if (*p == '0') {
+                if (j >= gameInfo.boardWidth) {
+                    return FALSE;
+                }
                 p++;
                 board[i][(j++) + gameInfo.holdingsWidth] = EmptySquare;
             } else if (isdigit(*p)) {
                 emptycount = *p++ - '0';
                 while (isdigit(*p)) {
-                    /* [HGM] allow > 9 */
+                    /* [HGM] allow > 9, but stop before a long digit string overflows the count */
                     emptycount = 10 * emptycount + *p++ - '0';
+                    if (emptycount > BOARD_FILES) {
+                        return FALSE;
+                    }
                 }
                 if (j + emptycount > gameInfo.boardWidth) {
                     return FALSE;
@@ -21680,13 +21788,17 @@ Boolean ParseFEN(Board board, int * blackPlaysFirst, char * fen, Boolean autoSiz
                 /* placeHolder */
                 subst++;
             } else if (*p == '+' || isalpha(*p)) {
-                char *q, *s = SUFFIXES;
+                char *q = NULL, *s = SUFFIXES;
                 if (j >= gameInfo.boardWidth) {
                     return FALSE;
                 }
                 if (*p == '+') {
                     char c = *++p;
-                    if (q = strchr(s, p[1])) {
+                    if (!c) {
+                        return FALSE;
+                    }
+                    /* strchr() would find the terminating NUL, so test it first */
+                    if (p[1] && (q = strchr(s, p[1]))) {
                         p++;
                     }
                     piece = CharToPiece(c + (q ? 64 * (q - s + 1) : 0));
@@ -21702,8 +21814,10 @@ Boolean ParseFEN(Board board, int * blackPlaysFirst, char * fen, Boolean autoSiz
                     }
                 } else {
                     char c = *p++;
-                    if (q = strchr(s, *p)) {
+                    if (*p && (q = strchr(s, *p))) {
                         p++;
+                    } else {
+                        q = NULL;
                     }
                     piece = CharToPiece(c + (q ? 64 * (q - s + 1) : 0));
                 }
@@ -22154,15 +22268,16 @@ Boolean ParseFEN(Board board, int * blackPlaysFirst, char * fen, Boolean autoSiz
                     r = board[EP_RANK] = *p++ - ONE;
                 }
                 /* assume double-push (P next to e.p. square nearer center) */
-                d = (r < BOARD_HEIGHT << 1 ? 1 : -1);
+                d = (r < BOARD_HEIGHT >> 1 ? 1 : -1);
                 if (board[r + d][c] == EmptySquare) {
                     /* but if no Pawn there, triple push */
                     d *= 2;
                 }
                 board[LAST_TO] = 256 * (r + d) + c;
-                c = *p++ - AAA;
-                if (c >= BOARD_LEFT && c < BOARD_RGHT) {
+                c = *p - AAA;
+                if (*p && c >= BOARD_LEFT && c < BOARD_RGHT) {
                     /* mover explicitly mentioned */
+                    p++;
                     if (*p >= '0' && *p <= '9') {
                         r = board[EP_RANK] = *p++ - ONE;
                     }

@@ -181,8 +181,8 @@ int GenericReadout(Option * opts, int selected) {
                     }
                     *dest = malloc(strlen(val) + 1);
                 }
-                /* copy text there */
-                safeStrCpy(*dest, val, MSG_SIZ - (*dest - opts[i].name));
+                /* copy text there: an engine option's text lives inside its name buffer, anything else was just allocated */
+                safeStrCpy(*dest, val, currentCps ? MSG_SIZ - (*dest - opts[i].name) : strlen(val) + 1);
             }
             break;
         case Spin:

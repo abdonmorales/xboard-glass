@@ -2425,7 +2425,7 @@ int CheckTest(Board board, int flags, int rf, int ff, int rt, int ft, int enPass
                 trampled = board[killY][killX];
                 board[killY][killX] = EmptySquare;
                 killX = -1;
-                saveKill += (kill2X << 16) + (1 << 30);
+                saveKill += kill2X * (1 << 16) + (1 << 30);  /* kill2X may be -1: multiply rather than shift it */
                 if (kill2X >= 0) {
                     trampled2 = board[kill2Y][kill2X];
                     board[kill2Y][kill2X] = EmptySquare;
