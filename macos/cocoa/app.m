@@ -555,7 +555,7 @@ typedef struct {
     char * unused;
     InputCallback func;
     void * source; /* retained dispatch source */
-    char buf[INPUT_BUFFER];
+    char buf[INPUT_BUFFER + 1]; /* room to terminate an overlong line */
     void * closure;
 } InputSource;
 
@@ -563,7 +563,8 @@ typedef struct {
 static void ReadInput(InputSource * is) {
     ssize_t count;
     if (is->lineByLine) {
-        if (is->unused == is->buf + INPUT_BUFFER) { /* an overlong line: pass it on */
+        if (is->unused == is->buf + INPUT_BUFFER) { /* an overlong line: pass it on, terminated like any other */
+            is->buf[INPUT_BUFFER] = '\0';
             (is->func)(is, is->closure, is->buf, INPUT_BUFFER, 0);
             is->unused = is->buf;
         }
@@ -892,14 +893,20 @@ int main(int argc, char ** argv) {
         snprintf(gameCopyFilename, n, "%s/xboard%05uc.pgn", NSTemporaryDirectory().fileSystemRepresentation, getpid());
         snprintf(gamePasteFilename, n, "%s/xboard%05up.pgn", NSTemporaryDirectory().fileSystemRepresentation, getpid());
 
-        static char expanded[MSG_SIZ];
-        snprintf(expanded, MSG_SIZ, appData.sysOpen, dataDir);
-        free_then_strdup(&appData.sysOpen, expanded);
+        /* -sysOpen comes from the command line or a settings file: use it as a format only if its one conversion is %s */
+        char * pct = appData.sysOpen ? strchr(appData.sysOpen, '%') : NULL;
+        if (pct && pct[1] == 's' && !strchr(pct + 2, '%')) {
+            char expanded[MSG_SIZ];
+            snprintf(expanded, MSG_SIZ, appData.sysOpen, dataDir);
+            free_then_strdup(&appData.sysOpen, expanded);
+        }
         char ** strings[] = {&appData.firstInitString, &appData.secondInitString, &appData.firstComputerString,
                              &appData.secondComputerString};
         for (int i = 0; i < 4; i++) {
+            /* expanding escapes never lengthens a string, so a buffer of the same size always fits */
+            char * expanded = malloc(strlen(*strings[i]) + 1);
             EscapeExpand(expanded, *strings[i]);
-            *strings[i] = strdup(expanded);
+            *strings[i] = expanded;
         }
 
         NSTimer * start = [NSTimer timerWithTimeInterval:0 repeats:NO block:^(NSTimer * t) { StartXBoard(); }];

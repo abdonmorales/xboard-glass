@@ -114,10 +114,10 @@ char * fontTable[NUM_FONTS][MAX_SIZE];
 void ParseFont(char * name, int number) {
     /* In XBoard, only 2 of the fonts are currently implemented, and we just copy their name. */
     int size;
-    if (sscanf(name, "size%d:", &size)) {
+    if (sscanf(name, "size%d:", &size) == 1) {
         /* [HGM] font: font is meant for specific boardSize (likely from settings file); defer processing it until we know if it
            matches our board size */
-        if (!strstr(name, "-*-") /* ignore X fonts */ && size >= 0 && size < MAX_SIZE /* for now, fixed limit */ ) {
+        if (!strstr(name, "-*-") /* ignore X fonts */ && strchr(name, ':') && size >= 0 && size < MAX_SIZE) {
             fontTable[number][size] = strdup(strchr(name, ':') + 1);
             fontValid[number][size] = TRUE;
         }
