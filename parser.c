@@ -56,6 +56,7 @@ static char fromString = 0, lastChar = '\n';
 #define NUMERIC 1
 #define ALPHABETIC 2
 #define BADNUMBER (-2000000000)
+#define OFF_BOARD(x, y) ((x) < BOARD_LEFT || (x) >= BOARD_RGHT || (y) < 0 || (y) >= BOARD_HEIGHT)
 
 #define XCO 0
 #define YCO 53
@@ -447,8 +448,15 @@ int SkipWhite(char ** p) {
 
 static inline int Match(char * pattern, char ** ptr) {
     char *p = pattern, *s = *ptr;
-    while (*p && (*p == *s++ || (s[-1] == '\r' && *p--))) {
-        p++;
+    /* compare, skipping carriage returns in the input; never step the pattern pointer before its start */
+    while (*p) {
+        if (*p == *s) {
+            p++, s++;
+        } else if (*s == '\r') {
+            s++;
+        } else {
+            break;
+        }
     }
     if (*p == 0) {
         *ptr = s;
@@ -487,7 +495,11 @@ int Number(char ** p) {
         return BADNUMBER;
     }
     while (**p >= '0' && **p <= '9') {
-        val = 10 * val + *(*p)++ - '0';
+        /* saturate instead of overflowing on absurdly long digit strings */
+        if (val < 100000000) {
+            val = 10 * val + **p - '0';
+        }
+        (*p)++;
     }
     return val;
 }
@@ -568,7 +580,9 @@ int NextUnit(char ** p) {
     /* Check if there is actually something to parse at all. */
     if (**p == NULLCHAR) {
         if (fromString) {
-            /* We are parsing a string, so the end is really the end. */
+            /* We are parsing a string, so the end is really the end.  Mark an empty match, so yylex() does not copy from a
+               stale parseStart left by an earlier string. */
+            parseStart = *p;
             return 0;
         }
         *p = inPtr = parseStart = inputBuf;
@@ -786,22 +800,23 @@ int NextUnit(char ** p) {
         }
         if (type[1] != type[2] &&  /* means fromY is of opposite type as ToX, or NOTHING */
          (type[0] == NOTHING || type[0] == type[2])) {  /* well formed */
-            int suffix = 7;
+            int suffix = 7, legs = 0;
             fromX = (currentMoveString[0] = coord[0] + 'a') - AAA;
             fromY = (currentMoveString[1] = coord[1] + '0') - ONE;
             currentMoveString[4] = cl.promoCharIn = PromoSuffix(p);
             currentMoveString[5] = NULLCHAR;
-            if (**p == ',' && gameInfo.variant == VariantDuck) {
+            if (**p == ',' && gameInfo.variant == VariantDuck && (*p)[1] && (*p)[2]) {
                 /* Duck square follows */
                 currentMoveString[7] = currentMoveString[4];
                 currentMoveString[4] = ';';
                 currentMoveString[5] = *++*p;
+                legs = 1;
                 killX = **p - AAA;
                 currentMoveString[6] = *++*p;
                 killY = *(*p)++ - ONE;
                 currentMoveString[8] = NULLCHAR;
             }
-            if (**p == 'x' && !cl.promoCharIn) {
+            if (**p == 'x' && !cl.promoCharIn && (*p)[1]) {
                 /* other leg follows */
                 char * q = *p;
                 int x = *++*p, y;
@@ -810,6 +825,7 @@ int NextUnit(char ** p) {
                 if (**p == '-' || **p == 'x') {
                     /* Three-leg move! */
                     /* What we thought was a to-square is in fact the first kill square of two. */
+                    legs = 1;
                     currentMoveString[7] = (kill2X = toX) + AAA;
                     currentMoveString[8] = (kill2Y = toY) + ONE; /* append it after 2nd kill-square */
                     toX = x - AAA;  /* kludge alert: this will become 2nd kill square */
@@ -820,9 +836,10 @@ int NextUnit(char ** p) {
                     *p = q;
                 }
             }
-            if (!cl.promoCharIn && (**p == '-' || **p == 'x')) {
+            if (!cl.promoCharIn && (**p == '-' || **p == 'x') && (*p)[1]) {
                 /* Lion-type multi-leg move */
                 /* What we thought was a to-square is in fact a kill square. */
+                legs = 1;
                 currentMoveString[5] = (killX = toX) + AAA;
                 currentMoveString[6] = (killY = toY) + ONE;  /* append it as suffix behind long algebraic move */
                 currentMoveString[4] = ';';
@@ -833,8 +850,17 @@ int NextUnit(char ** p) {
                 toY = cl.rtIn = (currentMoveString[3] = Number(p) + '0') - ONE;
                 currentMoveString[suffix] = cl.promoCharIn = PromoSuffix(p);
             }
+            /* multi-leg and Duck moves read extra squares straight from the text: reject any that are off the board before
+               they are used to index it */
+            if (legs && (OFF_BOARD(killX, killY) || kill2X >= 0 && OFF_BOARD(kill2X, kill2Y) || OFF_BOARD(toX, toY))) {
+                killX = killY = kill2X = kill2Y = -1;
+                return ImpossibleMove;
+            }
             if (type[0] != NOTHING && type[1] != NOTHING && type[3] != NOTHING) {
                 /* fully specified. */
+                if (OFF_BOARD(fromX, fromY)) {
+                    return ImpossibleMove;
+                }
                 ChessSquare realPiece = boards[yyboardindex][fromY][fromX];
                 /* Note that Disambiguate does not work for illegal moves, but flags them as impossible */
                 if (piece) {
@@ -848,10 +874,10 @@ int NextUnit(char ** p) {
                     }
                 } else if (!separator && **p == '+') {
                     /* Could be a protocol move, where bare '+' suffix means Shogi-style promotion. */
-                    if (PieceToChar(CHUPROMOTED(realPiece)) == '+') {
+                    if (realPiece < EmptySquare && PieceToChar(CHUPROMOTED(realPiece)) == '+') {
                         /* It seems to be a protocol move. */
                         if (!autoProm[realPiece]) {
-                            **p++;
+                            (*p)++;
                         } else {
                             /* For now, ignore promosuffix on auto-promoting pieces' protocol moves. */
                             /* Append promochar after all. */
@@ -969,7 +995,7 @@ badMove:
             SkipWhite(p);
             if (**p == '"') {
                 (*p)++;
-                while (**p != '\n' && (*(*p)++ != '"' || (*p)[-2] == '\\'))
+                while (**p && **p != '\n' && (*(*p)++ != '"' || (*p)[-2] == '\\'))
                     ;  /* look for unescaped quote */
                 if ((*p)[-1] != '"') {
                     /* String-closing delimiter missing. */
@@ -1068,11 +1094,15 @@ badMove:
             if (appData.debugMode) {
                 fprintf(debugFP, "(%d-type) castling %d %d\n", castlingType, ff, ft);
             }
-            if (**p == ',' && gameInfo.variant == VariantDuck) {
+            if (**p == ',' && gameInfo.variant == VariantDuck && (*p)[1] && (*p)[2]) {
                 killX = (*p)[1] - AAA;
                 killY = (*p)[2] - ONE;
                 sprintf(currentMoveString + 4, ";%c%c", (*p)[1], (*p)[2]);
                 *p += 3;
+                if (OFF_BOARD(killX, killY)) {
+                    killX = killY = -1;
+                    return ImpossibleMove;
+                }
             }
 
             return (int)LegalityTest(boards[yyboardindex],
@@ -1096,7 +1126,7 @@ badMove:
         return Close;
     }
     if (**p == ';') {
-        while (**p != '\n') {
+        while (**p && **p != '\n') {
             (*p)++;
         }
         return Comment;
@@ -1232,7 +1262,7 @@ badMove:
         }
         *p = oldp;
         if (*(*p)++ == '(') {
-            while (**p != '\n') {
+            while (**p && **p != '\n') {
                 if (*(*p)++ == ')') {
                     break;
                 }
@@ -1269,12 +1299,12 @@ badMove:
         return Nothing;
     }
     if (lastChar == '\n' && (Match("# ", p) || Match("; ", p) || Match("% ", p))) {
-        while (**p != '\n' && **p != ' ') {
+        while (**p && **p != '\n' && **p != ' ') {
             (*p)++;
         }
         if (**p == ' ' && (Match(" game file", p) || Match(" position file", p))) {
             /* Skip to the end of the line. */
-            while (**p != '\n') {
+            while (**p && **p != '\n') {
                 (*p)++;
             }
             return XBoardGame;
@@ -1310,7 +1340,7 @@ badMove:
         if (lastChar == '\n' && Match(": ", p)) {
             /* mail header, skip indented lines */
             do {
-                while (**p != '\n') {
+                while (**p && **p != '\n') {
                     (*p)++;
                 }
                 if (!ReadLine()) {
@@ -1363,12 +1393,14 @@ int yylex(void) {
         /* Kludge to allow kanji expansion. */
         return result;
     }
-    /* Copy the matched text to yytext[]. */
-    while (p < parsePtr) {
+    /* Copy the matched text to yytext[], truncating a token that would not fit. */
+    while (p < parsePtr && q < yytext + PARSEBUFSIZE - 1) {
         *q++ = *p++;
     }
     *q = NULLCHAR;
-    lastChar = q[-1];
+    if (q > yytext) {
+        lastChar = q[-1];
+    }
     return result;
 }
 
